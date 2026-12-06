@@ -1,0 +1,32 @@
+HTTrack3.52-0 launched on Sun, 06 Dec 2026 19:11:37 at https://www.ulrychkristian.cz/ +*.png +*.gif +*.jpg +*.jpeg +*.webp +*.avif +*.svg +*.css +*.js +*.woff2 +*.woff +*.ttf +*.otf +*.mp4 +*.webm -ad.doubleclick.net/* -mime:application/foobar
+(winhttrack -qwC2%Ps2u1%s%uN0%I0p3DaK0H0%kf2%f#f -F "Mozilla/5.0 (compatible; HTTrack/3.x; +https://www.httrack.com/)" -%F "<!-- Mirrored from {url} by HTTrack Website Copier/3.x [XR&CO], {date} -->" -%l "en, *" https://www.ulrychkristian.cz/ -O1 D:\Downloads\Portfolio +*.png +*.gif +*.jpg +*.jpeg +*.webp +*.avif +*.svg +*.css +*.js +*.woff2 +*.woff +*.ttf +*.otf +*.mp4 +*.webm -ad.doubleclick.net/* -mime:application/foobar )
+
+Information, Warnings and Errors reported for this mirror:
+note:	the hts-log.txt file, and hts-cache folder, may contain sensitive information,
+	such as username/password authentication for websites mirrored in this project
+	do not share these files/folders if you want these information to remain private
+
+19:25:19	Warning: 	Permanent Redirect for https://www.ulrychkristian.cz/ROOT/node_modules/next/dist/compiled/process/
+19:25:19	Warning: 	File has moved from https://www.ulrychkristian.cz/ROOT/node_modules/next/dist/compiled/process/ to /ROOT/node_modules/next/dist/compiled/process
+19:25:20	Warning: 	Permanent Redirect for https://www.ulrychkristian.cz/_next/
+19:25:20	Warning: 	File has moved from https://www.ulrychkristian.cz/_next/ to /_next
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/static/chunks/0tybf8~l9k.2v.js (from https://www.ulrychkristian.cz/_next/static/chunks/turbopack-01~tz_v-5a681.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/static/chunks/0o59ac8426icc.js (from https://www.ulrychkristian.cz/_next/static/chunks/turbopack-01~tz_v-5a681.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-screen-1.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-photo-1.jpg (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-vector-1.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-macbook.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-screen-3.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-screen-2.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-components.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-design-system.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-screen-4.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-vector-2.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-screen-5.png (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:25:22	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/images/telemedicine/telemedicine-photo-2.jpg (from https://www.ulrychkristian.cz/_next/static/chunks/0_kwz9hzqbzv-.js)
+19:31:58	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/ROOT/node_modules/next/dist/compiled/process (from https://www.ulrychkristian.cz/ROOT/node_modules/next/dist/compiled/process/)
+19:31:58	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/_next (from https://www.ulrychkristian.cz/_next/)
+19:31:59	Error: 	"Not Found" (404) at link https://www.ulrychkristian.cz/_next-live/feedback/feedback.html?dpl=dpl_6gStbqFmjPTHC1h7zfJKxSary8W7 (from https://vercel.live/_next-live/feedback/feedback.js)
+
+HTTrack Website Copier/3.52-0 mirror complete in 20 minutes 21 seconds : 1718 links scanned, 1698 files written (293932578 bytes overall) [290434544 bytes received at 237866 bytes/sec], 6030125 bytes transferred using HTTP compression in 77 files, ratio 22%
+(17 errors, 4 warnings, 0 messages)
