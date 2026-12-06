@@ -1,0 +1,427 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny catch-all at root of database
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared Security Helpers
+    // -------------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'yogendrachaudhary1011@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isLocalizedTitle(val, maxLen) {
+      return (val is string && val.size() >= 1 && val.size() <= maxLen) ||
+        (val is map &&
+          val.keys().hasAll(['en', 'cs']) &&
+          val.keys().hasOnly(['en', 'cs']) &&
+          isStr(val.en, 1, maxLen) &&
+          isStr(val.cs, 1, maxLen));
+    }
+
+    function isOptLocalizedStr(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is map &&
+        data[key].keys().hasAll(['en', 'cs']) &&
+        data[key].keys().hasOnly(['en', 'cs']) &&
+        isStr(data[key].en, 0, maxLen) &&
+        isStr(data[key].cs, 0, maxLen)
+      );
+    }
+
+    function isOptLocalizedList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is map &&
+        data[key].keys().hasAll(['en', 'cs']) &&
+        data[key].keys().hasOnly(['en', 'cs']) &&
+        data[key].en is list &&
+        data[key].en.size() <= maxItems &&
+        data[key].cs is list &&
+        data[key].cs.size() <= maxItems
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validators
+    // -------------------------------------------------------------------------
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'addedBy', 'createdAt']) &&
+        isStr(data.email, 3, 254) &&
+        data.role == 'admin' &&
+        isOptStr(data, 'displayName', 120) &&
+        isOptStr(data, 'addedBy', 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'siteMeta',
+          'heroPortrait',
+          'featuredSlides',
+          'services',
+          'testimonials',
+          'about',
+          'personalCategories',
+          'dictionaries',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'siteMeta',
+          'heroPortrait',
+          'featuredSlides',
+          'services',
+          'testimonials',
+          'about',
+          'personalCategories',
+          'dictionaries',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.siteMeta is map &&
+        isStr(data.heroPortrait, 1, 1000) &&
+        data.featuredSlides is list &&
+        data.featuredSlides.size() <= 30 &&
+        data.services is list &&
+        data.services.size() <= 24 &&
+        data.testimonials is list &&
+        data.testimonials.size() <= 30 &&
+        data.about is map &&
+        data.personalCategories is list &&
+        data.personalCategories.size() <= 12 &&
+        data.dictionaries is map &&
+        data.dictionaries.keys().hasAll(['en', 'cs']) &&
+        data.dictionaries.keys().hasOnly(['en', 'cs']) &&
+        data.dictionaries.en is map &&
+        data.dictionaries.cs is map &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidProject(data, docId) {
+      return data.keys().hasAll([
+          'slug',
+          'sortOrder',
+          'tags',
+          'title',
+          'category',
+          'image',
+          'hidden',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug',
+          'sortOrder',
+          'tags',
+          'title',
+          'category',
+          'tileDescription',
+          'year',
+          'role',
+          'client',
+          'image',
+          'imageAlt',
+          'imageObjectClassName',
+          'imageObjectPosition',
+          'aspect',
+          'accent',
+          'accentTag',
+          'featured',
+          'tileOnly',
+          'homepageHidden',
+          'hidden',
+          'caseStudyComing',
+          'showreel',
+          'summary',
+          'sections',
+          'gallery',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.slug == docId &&
+        isStr(data.slug, 1, 120) &&
+        data.sortOrder is number &&
+        data.tags is list &&
+        data.tags.size() <= 10 &&
+        isLocalizedTitle(data.title, 200) &&
+        isStr(data.category, 1, 120) &&
+        isOptLocalizedStr(data, 'tileDescription', 500) &&
+        isOptStr(data, 'year', 32) &&
+        isOptStr(data, 'role', 160) &&
+        isOptStr(data, 'client', 160) &&
+        isStr(data.image, 1, 1000) &&
+        isOptStr(data, 'imageAlt', 300) &&
+        isOptStr(data, 'imageObjectClassName', 120) &&
+        isOptStr(data, 'imageObjectPosition', 64) &&
+        isOptStr(data, 'aspect', 24) &&
+        isOptStr(data, 'accent', 64) &&
+        isOptStr(data, 'accentTag', 80) &&
+        isOptBool(data, 'featured') &&
+        isOptBool(data, 'tileOnly') &&
+        isOptBool(data, 'homepageHidden') &&
+        data.hidden is bool &&
+        isOptBool(data, 'caseStudyComing') &&
+        (!('showreel' in data) || (data.showreel is list && data.showreel.size() <= 30)) &&
+        isOptLocalizedStr(data, 'summary', 800) &&
+        (!('sections' in data) || (data.sections is list && data.sections.size() <= 25)) &&
+        (!('gallery' in data) || (data.gallery is list && data.gallery.size() <= 50)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidArticle(data, docId) {
+      return data.keys().hasAll([
+          'slug',
+          'sortOrder',
+          'title',
+          'description',
+          'image',
+          'hidden',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug',
+          'sortOrder',
+          'title',
+          'description',
+          'image',
+          'imageAlt',
+          'imageObjectPosition',
+          'date',
+          'height',
+          'badge',
+          'summary',
+          'body',
+          'sections',
+          'gallery',
+          'hidden',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.slug == docId &&
+        isStr(data.slug, 1, 120) &&
+        data.sortOrder is number &&
+        isLocalizedTitle(data.title, 240) &&
+        isOptLocalizedStr(data, 'description', 600) &&
+        isStr(data.image, 1, 1000) &&
+        isOptStr(data, 'imageAlt', 300) &&
+        isOptStr(data, 'imageObjectPosition', 64) &&
+        isOptStr(data, 'date', 32) &&
+        isOptStr(data, 'height', 24) &&
+        (!('badge' in data) || (
+          data.badge is map &&
+          data.badge.keys().hasAll(['src', 'alt']) &&
+          data.badge.keys().hasOnly(['src', 'alt']) &&
+          isStr(data.badge.src, 1, 1000) &&
+          isStr(data.badge.alt, 0, 200)
+        )) &&
+        isOptLocalizedStr(data, 'summary', 1000) &&
+        isOptLocalizedList(data, 'body', 40) &&
+        (!('sections' in data) || (data.sections is list && data.sections.size() <= 25)) &&
+        (!('gallery' in data) || (data.gallery is list && data.gallery.size() <= 50)) &&
+        data.hidden is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalItem(data) {
+      return data.keys().hasAll([
+          'categoryId',
+          'sortOrder',
+          'type',
+          'src',
+          'hidden',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'categoryId',
+          'filterTag',
+          'sortOrder',
+          'type',
+          'src',
+          'alt',
+          'caption',
+          'width',
+          'height',
+          'hidden',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.categoryId in ['photography', '2d', '3d'] &&
+        (!('filterTag' in data) || data.filterTag in ['sport', 'people', 'nature', 'product', 'other']) &&
+        data.sortOrder is number &&
+        data.type in ['image', 'video'] &&
+        isStr(data.src, 1, 1000) &&
+        isOptStr(data, 'alt', 300) &&
+        isOptStr(data, 'caption', 500) &&
+        (!('width' in data) || (data.width is number && data.width > 0 && data.width <= 20000)) &&
+        (!('height' in data) || (data.height is number && data.height > 0 && data.height <= 20000)) &&
+        data.hidden is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContactCreate(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'email', 'subject', 'message', 'locale', 'status', 'createdAt', 'updatedAt']) &&
+        isStr(data.name, 1, 120) &&
+        isStr(data.email, 3, 254) &&
+        isOptStr(data, 'subject', 200) &&
+        isStr(data.message, 1, 5000) &&
+        (!('locale' in data) || data.locale in ['en', 'cs']) &&
+        data.status == 'new' &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidContactUpdate(data, oldData) {
+      return data.keys().hasAll(['name', 'email', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'email', 'subject', 'message', 'locale', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+        data.name == oldData.name &&
+        data.email == oldData.email &&
+        data.message == oldData.message &&
+        (!('subject' in oldData) || (('subject' in data) && data.subject == oldData.subject)) &&
+        (!('locale' in oldData) || (('locale' in data) && data.locale == oldData.locale)) &&
+        data.status in ['new', 'read', 'replied', 'archived'] &&
+        isOptStr(data, 'adminNote', 2000) &&
+        data.createdAt == oldData.createdAt &&
+        data.updatedAt == request.time;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------------------
+
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming());
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().hidden != true || isAdmin());
+      allow list: if existing().hidden != true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming(), projectId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming(), projectId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().hidden != true || isAdmin());
+      allow list: if existing().hidden != true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming(), articleId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming(), articleId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    match /personalItems/{itemId} {
+      allow get: if isValidId(itemId) && (existing().hidden != true || isAdmin());
+      allow list: if existing().hidden != true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(itemId) &&
+        isValidPersonalItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(itemId) &&
+        isValidPersonalItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /contactMessages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidContactCreate(incoming());
+      allow update: if isAdmin() && isValidId(messageId) && isValidContactUpdate(incoming(), existing());
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+  }
+}
