@@ -7,7 +7,7 @@ export function pickLocalized<T>(value: MaybeLocalized<T>, locale: Locale): T {
     !Array.isArray(value) &&
     "en" in value
   ) {
-    return (value as { en: T; cs: T })[locale] ?? (value as { en: T }).en;
+    return (value as { en: T; ne: T })[locale] ?? (value as { en: T }).en;
   }
   return value as T;
 }

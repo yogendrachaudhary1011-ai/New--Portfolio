@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "../utils/cn";
+import { useResolvedMediaSrc } from "../utils/mediaStore";
 
 export interface MediaImageProps {
   src: string;
@@ -30,9 +31,21 @@ export function MediaImage({
   draggable,
   "aria-hidden": ariaHidden,
 }: MediaImageProps) {
+  const { resolvedSrc } = useResolvedMediaSrc(src);
+
+  if (!resolvedSrc) {
+    return (
+      <div
+        aria-hidden="true"
+        className={cn(fill && "absolute inset-0 h-full w-full", className)}
+        style={style}
+      />
+    );
+  }
+
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       width={fill ? undefined : width}
       height={fill ? undefined : height}

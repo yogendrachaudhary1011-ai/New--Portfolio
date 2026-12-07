@@ -16,4 +16,8 @@ export const siteMeta = {
     about: true,
     contact: true,
   },
+  languagesEnabled: {
+    en: true,
+    ne: false,
+  },
 } as const;

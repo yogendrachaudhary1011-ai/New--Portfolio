@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
+import { usePortfolioData } from "../context/PortfolioDataContext";
 import { MediaImage } from "./MediaImage";
 
-const LOADER_THUMBNAILS = [
+const FALLBACK_LOADER_THUMBNAILS = [
   "/images/eqvista/eqvista_thumbnail.jpg",
   "/images/veevoy/veevoy_thumbnail.png",
   "/images/mapwhizz/mapwhizz-thumbnail.png",
@@ -10,6 +11,11 @@ const LOADER_THUMBNAILS = [
 ];
 
 function LoaderOverlay({ onFinished }: { onFinished: () => void }) {
+  const { siteConfig } = usePortfolioData();
+  const thumbnails =
+    siteConfig.featuredSlides.length >= 4
+      ? siteConfig.featuredSlides.slice(0, 4)
+      : FALLBACK_LOADER_THUMBNAILS;
   const [stage, setStage] = useState<"loading" | "exiting" | "done">("loading");
   const [percent, setPercent] = useState(0);
   const [thumbIdx, setThumbIdx] = useState(0);
@@ -46,10 +52,10 @@ function LoaderOverlay({ onFinished }: { onFinished: () => void }) {
   useEffect(() => {
     if (stage !== "loading") return;
     const id = window.setInterval(() => {
-      setThumbIdx((prev) => (prev + 1) % LOADER_THUMBNAILS.length);
+      setThumbIdx((prev) => (prev + 1) % thumbnails.length);
     }, 550);
     return () => window.clearInterval(id);
-  }, [stage]);
+  }, [stage, thumbnails.length]);
 
   useEffect(() => {
     if (stage !== "exiting") return;
@@ -99,9 +105,9 @@ function LoaderOverlay({ onFinished }: { onFinished: () => void }) {
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
         <div className="relative aspect-[462/241] w-[clamp(20rem,32vw,28.875rem)] overflow-hidden">
-          {LOADER_THUMBNAILS.map((src, i) => (
+          {thumbnails.map((src, i) => (
             <motion.div
-              key={src}
+              key={`${src}-${i}`}
               initial={false}
               animate={{ opacity: i === thumbIdx ? 1 : 0 }}
               transition={{ duration: 0.32, ease: "easeOut" }}

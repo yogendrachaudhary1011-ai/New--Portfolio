@@ -3,40 +3,40 @@ import type { PersonalCategoryData } from "./types";
 export const personalCategories: PersonalCategoryData[] = [
   {
     id: "photography",
-    title: { en: "Photography", cs: "Fotografie" },
+    title: { en: "Photography", ne: "फोटोग्राफी" },
     intro: {
       en: "A selection of photographs created mostly during my studies, exploring light, composition, and visual atmosphere.",
-      cs: "Výběr fotografií vzniklých převážně během studia, kdy jsem zkoušel pracovat se světlem, kompozicí a atmosférou obrazu.",
+      ne: "मुख्यतः अध्ययनका क्रममा खिचिएका तस्बिरहरूको छनोट, जहाँ प्रकाश, कम्पोजिसन र भिजुअल वातावरणको खोजी गरिएको छ।",
     },
     cover: "/images/fotografie/ulrychk-priroda1.webp",
-    coverAlt: { en: "Photography", cs: "Fotografie" },
+    coverAlt: { en: "Photography", ne: "फोटोग्राफी" },
     galleryKey: "personal-photography",
   },
   {
     id: "2d",
-    title: { en: "2D & Graphic", cs: "2D a grafika" },
+    title: { en: "2D & Graphic", ne: "2D र ग्राफिक" },
     intro: {
       en: "Posters, typography, and visual studies.",
-      cs: "Plakáty, typografie a vizuální studie.",
+      ne: "पोस्टर, टाइपोग्राफी र भिजुअल अध्ययनहरू।",
     },
     cover: "/images/2d-work/max-charles-poster.png",
     coverAlt: {
       en: "F1 poster — Verstappen and Leclerc",
-      cs: "F1 plakát — Verstappen a Leclerc",
+      ne: "F1 पोस्टर — भेर्स्टापेन र लेक्लर्क",
     },
     galleryKey: "personal-2d",
   },
   {
     id: "3d",
-    title: { en: "3D Design", cs: "3D design" },
+    title: { en: "3D Design", ne: "3D डिजाइन" },
     intro: {
       en: "Models, renders, and digital objects.",
-      cs: "Modely, rendery a digitální objekty.",
+      ne: "मोडेल, रेन्डर र डिजिटल वस्तुहरू।",
     },
     cover: "/images/articles/ferrari/ferrari1.png",
     coverAlt: {
       en: "Ferrari 499P 3D render",
-      cs: "3D render Ferrari 499P",
+      ne: "Ferrari 499P 3D रेन्डर",
     },
     galleryKey: "personal-3d",
   },

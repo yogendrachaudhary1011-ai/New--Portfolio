@@ -140,4 +140,21 @@ export const dirtyDozenCases: SecurityTestCase[] = [
     expected: "PERMISSION_DENIED",
     invariant: "Portfolio content writes are restricted strictly to isAdmin()",
   },
+  {
+    id: "DD-13-media-asset-list-blocked",
+    collection: "/mediaAssets",
+    operation: "list",
+    actor: "unauthenticated",
+    expected: "PERMISSION_DENIED",
+    invariant: "mediaAssets list is restricted strictly to isAdmin()",
+  },
+  {
+    id: "DD-14-media-asset-non-admin-upload",
+    collection: "/mediaAssets/m_test_1",
+    operation: "create",
+    actor: "nonAdminUser",
+    payload: { id: "m_test_1", dataUrl: "data:image/png;base64,AAAA" },
+    expected: "PERMISSION_DENIED",
+    invariant: "mediaAssets writes are restricted strictly to isAdmin()",
+  },
 ];

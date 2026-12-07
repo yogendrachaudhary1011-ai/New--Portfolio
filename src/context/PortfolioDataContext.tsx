@@ -53,6 +53,12 @@ import {
   OperationType,
   PRIMARY_ADMIN_EMAIL,
 } from "../firebase";
+import {
+  hydrateArticle,
+  hydrateProject,
+  mergeSiteConfig,
+  normalizeSections,
+} from "../utils/siteConfigMerge";
 
 function stripUndefined<T>(value: T): T {
   if (Array.isArray(value)) {
@@ -86,68 +92,17 @@ function clampStr(val: string | undefined, max: number): string | undefined {
 }
 
 function clampLocalized(
-  val: { en: string; cs: string } | undefined,
+  val: { en: string; ne?: string; cs?: string } | undefined,
   max: number
-): { en: string; cs: string } | undefined {
+): { en: string; ne: string } | undefined {
   if (!val) return undefined;
-  return {
-    en: String(val.en ?? "").trim().slice(0, max),
-    cs: String(val.cs ?? "").trim().slice(0, max),
-  };
+  const en = String(val.en ?? "").trim().slice(0, max);
+  const ne = String(val.ne ?? "").trim().slice(0, max) || en;
+  return { en, ne };
 }
 
-function mergeSiteConfig(partial: Partial<SiteConfigData> | undefined): SiteConfigData {
-  if (!partial) return DEFAULT_SITE_CONFIG;
-  return {
-    siteMeta: {
-      ...DEFAULT_SITE_CONFIG.siteMeta,
-      ...(partial.siteMeta ?? {}),
-      social: {
-        ...DEFAULT_SITE_CONFIG.siteMeta.social,
-        ...(partial.siteMeta?.social ?? {}),
-      },
-      navEnabled: {
-        ...DEFAULT_SITE_CONFIG.siteMeta.navEnabled,
-        ...(partial.siteMeta?.navEnabled ?? {}),
-      },
-    },
-    heroPortrait: partial.heroPortrait || DEFAULT_SITE_CONFIG.heroPortrait,
-    featuredSlides:
-      Array.isArray(partial.featuredSlides) && partial.featuredSlides.length > 0
-        ? partial.featuredSlides
-        : DEFAULT_SITE_CONFIG.featuredSlides,
-    services:
-      Array.isArray(partial.services) && partial.services.length > 0
-        ? partial.services
-        : DEFAULT_SITE_CONFIG.services,
-    testimonials:
-      Array.isArray(partial.testimonials)
-        ? partial.testimonials
-        : DEFAULT_SITE_CONFIG.testimonials,
-    about: {
-      introImage: partial.about?.introImage || DEFAULT_SITE_CONFIG.about.introImage,
-      photos: partial.about?.photos ?? DEFAULT_SITE_CONFIG.about.photos,
-      skills: partial.about?.skills ?? DEFAULT_SITE_CONFIG.about.skills,
-      tools: partial.about?.tools ?? DEFAULT_SITE_CONFIG.about.tools,
-      albums: partial.about?.albums ?? DEFAULT_SITE_CONFIG.about.albums,
-    },
-    personalCategories:
-      Array.isArray(partial.personalCategories) && partial.personalCategories.length > 0
-        ? partial.personalCategories
-        : DEFAULT_SITE_CONFIG.personalCategories,
-    dictionaries: {
-      en: {
-        ...DEFAULT_SITE_CONFIG.dictionaries.en,
-        ...(partial.dictionaries?.en ?? {}),
-      },
-      cs: {
-        ...DEFAULT_SITE_CONFIG.dictionaries.cs,
-        ...(partial.dictionaries?.cs ?? {}),
-      },
-    },
-    updatedBy: partial.updatedBy,
-    updatedAt: partial.updatedAt,
-  };
+function hydrateSiteConfig(partial: Partial<SiteConfigData> | undefined): SiteConfigData {
+  return mergeSiteConfig(partial, DEFAULT_SITE_CONFIG);
 }
 
 function sanitizeProjectForWrite(
@@ -160,7 +115,10 @@ function sanitizeProjectForWrite(
       ? project.title.trim().slice(0, 200) || "Untitled Project"
       : {
           en: (project.title.en ?? "").trim().slice(0, 200) || "Untitled Project",
-          cs: (project.title.cs ?? "").trim().slice(0, 200) || "Bez názvu",
+          ne:
+            (project.title.ne ?? "").trim().slice(0, 200) ||
+            (project.title.en ?? "").trim().slice(0, 200) ||
+            "शीर्षकविहीन परियोजना",
         };
 
   return stripUndefined({
@@ -192,7 +150,9 @@ function sanitizeProjectForWrite(
         ? project.showreel.slice(0, 30).map((s) => s.trim().slice(0, 1000))
         : undefined,
     summary: project.summary ? clampLocalized(project.summary, 800) : undefined,
-    sections: project.sections ? project.sections.slice(0, 25) : undefined,
+    sections: project.sections
+      ? normalizeSections(project.sections.slice(0, 25))
+      : undefined,
     gallery: project.gallery ? project.gallery.slice(0, 50) : undefined,
     createdAt: existingCreatedAt ?? serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -209,9 +169,12 @@ function sanitizeArticleForWrite(
     sortOrder: Number.isFinite(article.sortOrder) ? Number(article.sortOrder) : 0,
     title: {
       en: (article.title?.en ?? "").trim().slice(0, 240) || "Untitled",
-      cs: (article.title?.cs ?? "").trim().slice(0, 240) || "Bez názvu",
+      ne:
+        (article.title?.ne ?? "").trim().slice(0, 240) ||
+        (article.title?.en ?? "").trim().slice(0, 240) ||
+        "शीर्षकविहीन",
     },
-    description: clampLocalized(article.description, 600) ?? { en: "", cs: "" },
+    description: clampLocalized(article.description, 600) ?? { en: "", ne: "" },
     image: (article.image ?? "").trim().slice(0, 1000) || "/images/articles/ferrari/ferrari1.png",
     imageAlt: clampStr(article.imageAlt, 300) || undefined,
     imageObjectPosition: clampStr(article.imageObjectPosition, 64) || undefined,
@@ -228,10 +191,12 @@ function sanitizeArticleForWrite(
     body: article.body
       ? {
           en: (article.body.en ?? []).slice(0, 40),
-          cs: (article.body.cs ?? []).slice(0, 40),
+          ne: (article.body.ne ?? article.body.en ?? []).slice(0, 40),
         }
       : undefined,
-    sections: article.sections ? article.sections.slice(0, 25) : undefined,
+    sections: article.sections
+      ? normalizeSections(article.sections.slice(0, 25))
+      : undefined,
     gallery: article.gallery ? article.gallery.slice(0, 50) : undefined,
     hidden: Boolean(article.hidden),
     createdAt: existingCreatedAt ?? serverTimestamp(),
@@ -405,7 +370,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         const cfgSnap = await getDoc(doc(db, "siteConfig", "main"));
         if (cfgSnap.exists()) {
           configSeeded = true;
-          setSiteConfig(mergeSiteConfig(cfgSnap.data() as Partial<SiteConfigData>));
+          setSiteConfig(hydrateSiteConfig(cfgSnap.data() as Partial<SiteConfigData>));
         } else {
           setSiteConfig(DEFAULT_SITE_CONFIG);
         }
@@ -428,7 +393,11 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         if (!snap.empty) {
           projectsSeeded = true;
           const loaded = snap.docs
-            .map((d) => d.data() as Project)
+            .map((d) => {
+              const raw = d.data() as Project;
+              const def = DEFAULT_PROJECTS.find((p) => p.slug === raw.slug);
+              return hydrateProject(raw, def);
+            })
             .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
           setProjects(loaded);
         } else {
@@ -453,7 +422,11 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         if (!snap.empty) {
           articlesSeeded = true;
           const loaded = snap.docs
-            .map((d) => d.data() as Article)
+            .map((d) => {
+              const raw = d.data() as Article;
+              const def = DEFAULT_ARTICLES.find((a) => a.slug === raw.slug);
+              return hydrateArticle(raw, def);
+            })
             .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
           setArticles(loaded);
         } else {
@@ -551,8 +524,19 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
     const safeHeroPortrait =
       config.heroPortrait.trim().slice(0, 1000) ||
       DEFAULT_SITE_CONFIG.heroPortrait;
+    const langEnabled =
+      config.siteMeta.languagesEnabled ??
+      DEFAULT_SITE_CONFIG.siteMeta.languagesEnabled;
+    const safeLangEnabled =
+      !langEnabled.en && !langEnabled.ne
+        ? { en: true, ne: false }
+        : { en: Boolean(langEnabled.en), ne: Boolean(langEnabled.ne) };
     const safeConfig: SiteConfigData = {
       ...config,
+      siteMeta: {
+        ...config.siteMeta,
+        languagesEnabled: safeLangEnabled,
+      },
       heroPortrait: safeHeroPortrait,
       featuredSlides: config.featuredSlides
         .slice(0, 30)
@@ -563,7 +547,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
       personalCategories: config.personalCategories.slice(0, 12),
       dictionaries: {
         en: config.dictionaries.en,
-        cs: config.dictionaries.cs,
+        ne: config.dictionaries.ne,
       },
     };
     const payload = stripUndefined({
@@ -580,7 +564,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
     });
     try {
       await setDoc(doc(db, "siteConfig", "main"), payload);
-      setSiteConfig(mergeSiteConfig(safeConfig));
+      setSiteConfig(hydrateSiteConfig(safeConfig));
       setDataStatus((prev) => ({ ...prev, siteConfigSeeded: true }));
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, path);

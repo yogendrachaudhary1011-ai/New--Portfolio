@@ -6,13 +6,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CASE_STUDY_COMING_LABEL } from "../data/projects";
 import type { AspectRatio, GalleryItem, Project, ProjectTag } from "../data/types";
 import { LocaleLink, useLocale } from "../context/LocaleContext";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { cn } from "../utils/cn";
 import { pickLocalized } from "../utils/i18n";
 import { MediaImage } from "./MediaImage";
+import { MediaVideo } from "./MediaVideo";
 import { Parallax } from "./Parallax";
 import { Reveal } from "./Reveal";
 import { Showreel } from "./Showreel";
@@ -178,7 +178,7 @@ export function WorkView() {
                         {titleText}
                         {project.caseStudyComing && (
                           <span className="ml-2 bg-[linear-gradient(90deg,#EBE1B0_-86.53%,#AEA8FE_100%)] bg-clip-text text-transparent">
-                            {pickLocalized(CASE_STUDY_COMING_LABEL, locale)}
+                            {t.work.comingSoon}
                           </span>
                         )}
                       </span>
@@ -215,8 +215,8 @@ function BeforeAfterComparison({
   after,
   beforeAlt,
   afterAlt,
-  beforeLabel = "Before",
-  afterLabel = "After",
+  beforeLabel,
+  afterLabel,
 }: {
   before: string;
   after: string;
@@ -225,6 +225,9 @@ function BeforeAfterComparison({
   beforeLabel?: string;
   afterLabel?: string;
 }) {
+  const { t } = useLocale();
+  const resolvedBeforeLabel = beforeLabel ?? t.work.comparisonDefaults.before;
+  const resolvedAfterLabel = afterLabel ?? t.work.comparisonDefaults.after;
   const [percent, setPercent] = useState(50);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
@@ -304,10 +307,10 @@ function BeforeAfterComparison({
         </div>
       </div>
       <span className="pointer-events-none absolute left-4 top-4 rounded-sm bg-black/40 px-2 py-[3px] text-[11px] uppercase tracking-[0.1em] text-white/80 backdrop-blur-sm">
-        {beforeLabel}
+        {resolvedBeforeLabel}
       </span>
       <span className="pointer-events-none absolute right-4 top-4 rounded-sm bg-black/40 px-2 py-[3px] text-[11px] uppercase tracking-[0.1em] text-white/80 backdrop-blur-sm">
-        {afterLabel}
+        {resolvedAfterLabel}
       </span>
     </div>
   );
@@ -359,7 +362,7 @@ function BrowserFrameVideo({ src, url }: { src: string; url?: string }) {
           </span>
         </div>
       </div>
-      <video src={src} autoPlay muted loop playsInline className="block w-full" />
+      <MediaVideo src={src} autoPlay muted loop playsInline className="block w-full" />
     </div>
   );
 }
@@ -386,7 +389,7 @@ function GalleryItemRenderer({
           aria-label={item.alt ?? fallbackAlt}
         >
           <MediaImage
-            src="/images/veevoy/Hanging Vertical Banner Mockup.png"
+            src={item.src || "/images/veevoy/Hanging Vertical Banner Mockup.png"}
             alt={item.alt ?? fallbackAlt}
             fill
             sizes="100vw"
@@ -554,10 +557,10 @@ export function ProjectDetail({ project }: { project: Project }) {
   });
 
   const metadata = [
-    { label: "Scope", value: project.category },
-    { label: "Role", value: project.role },
-    { label: "Client", value: project.client },
-    { label: "Year", value: project.year },
+    { label: t.work.metaLabels.scope, value: project.category },
+    { label: t.work.metaLabels.role, value: project.role },
+    { label: t.work.metaLabels.client, value: project.client },
+    { label: t.work.metaLabels.year, value: project.year },
   ].filter((m): m is { label: string; value: string } => Boolean(m.value));
 
   return (

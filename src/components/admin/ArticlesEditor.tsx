@@ -10,6 +10,7 @@ import {
   AdminSectionHeader,
   ConfirmDialog,
   DangerButton,
+  DirectMediaUpload,
   FieldLabel,
   ImagePreviewThumb,
   LocalizedInput,
@@ -24,14 +25,14 @@ function emptyArticle(sortOrder: number): Article {
   return {
     slug: `new-article-${Date.now()}`,
     sortOrder,
-    title: { en: "New Article", cs: "Nový článek" },
-    description: { en: "", cs: "" },
+    title: { en: "New Article", ne: "नयाँ लेख" },
+    description: { en: "", ne: "" },
     image: "/images/articles/ferrari/ferrari1.png",
     imageAlt: "",
     date: String(new Date().getFullYear()),
     height: "md",
-    summary: { en: "", cs: "" },
-    body: { en: [""], cs: [""] },
+    summary: { en: "", ne: "" },
+    body: { en: [""], ne: [""] },
     sections: [],
     gallery: [],
     hidden: false,
@@ -61,7 +62,7 @@ export function ArticlesEditor() {
   const handleSave = async () => {
     if (!editing) return;
     if (!editing.image.trim()) {
-      toast("Cover Image URL is required.", "error");
+      toast("Please upload a cover image.", "error");
       return;
     }
     const cleanSlug = sanitizeSlugId(editing.slug);
@@ -159,19 +160,16 @@ export function ArticlesEditor() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-start">
-            <ImagePreviewThumb
-              src={editing.image}
-              className="h-28 w-44 shrink-0"
+          <div className="mt-4 space-y-4">
+            <DirectMediaUpload
+              label="Cover Image"
+              value={editing.image}
+              acceptKind="image"
+              previewClassName="h-28 w-44"
+              helperText="Saved directly to Firestore"
+              onChange={(image) => setEditing({ ...editing, image })}
             />
-            <div className="grid flex-1 gap-3 md:grid-cols-2">
-              <div className="md:col-span-2">
-                <FieldLabel>Cover Image URL</FieldLabel>
-                <TextInput
-                  value={editing.image}
-                  onChange={(image) => setEditing({ ...editing, image })}
-                />
-              </div>
+            <div className="grid gap-3 md:grid-cols-2">
               <div>
                 <FieldLabel>Image Alt</FieldLabel>
                 <TextInput
@@ -179,34 +177,6 @@ export function ArticlesEditor() {
                   onChange={(imageAlt) => setEditing({ ...editing, imageAlt })}
                 />
               </div>
-              <div>
-                <FieldLabel>Award Badge Image URL (optional)</FieldLabel>
-                <TextInput
-                  value={editing.badge?.src ?? ""}
-                  onChange={(src) =>
-                    setEditing({
-                      ...editing,
-                      badge: src.trim()
-                        ? { src, alt: editing.badge?.alt ?? "Award badge" }
-                        : undefined,
-                    })
-                  }
-                />
-              </div>
-              {editing.badge && (
-                <div>
-                  <FieldLabel>Badge Alt Text</FieldLabel>
-                  <TextInput
-                    value={editing.badge.alt}
-                    onChange={(alt) =>
-                      setEditing({
-                        ...editing,
-                        badge: { ...editing.badge!, alt },
-                      })
-                    }
-                  />
-                </div>
-              )}
               <div>
                 <FieldLabel>CSS Object Position (optional)</FieldLabel>
                 <TextInput
@@ -218,10 +188,40 @@ export function ArticlesEditor() {
                 />
               </div>
             </div>
+            <DirectMediaUpload
+              label="Award Badge Image (optional)"
+              value={editing.badge?.src ?? ""}
+              compact
+              allowClear
+              acceptKind="image"
+              previewClassName="h-16 w-16"
+              onChange={(src) =>
+                setEditing({
+                  ...editing,
+                  badge: src.trim()
+                    ? { src, alt: editing.badge?.alt ?? "Award badge" }
+                    : undefined,
+                })
+              }
+            />
+            {editing.badge && (
+              <div>
+                <FieldLabel>Badge Alt Text</FieldLabel>
+                <TextInput
+                  value={editing.badge.alt}
+                  onChange={(alt) =>
+                    setEditing({
+                      ...editing,
+                      badge: { ...editing.badge!, alt },
+                    })
+                  }
+                />
+              </div>
+            )}
           </div>
         </AdminCard>
 
-        <AdminCard title="Headlines & Summary (EN / CS)">
+        <AdminCard title="Headlines & Summary (EN / NE)">
           <div className="space-y-4">
             <LocalizedInput
               label="Article Title"
@@ -237,7 +237,7 @@ export function ArticlesEditor() {
             <LocalizedTextArea
               label="Article Lead Summary"
               rows={2}
-              value={editing.summary ?? { en: "", cs: "" }}
+              value={editing.summary ?? { en: "", ne: "" }}
               onChange={(summary) => setEditing({ ...editing, summary })}
             />
           </div>
@@ -250,7 +250,7 @@ export function ArticlesEditor() {
                 setContentMode("paragraphs");
                 setEditing({
                   ...editing,
-                  body: editing.body ?? { en: [""], cs: [""] },
+                  body: editing.body ?? { en: [""], ne: [""] },
                   sections: [],
                 });
               }}
@@ -270,8 +270,8 @@ export function ArticlesEditor() {
                       : [
                           {
                             slot: "overview",
-                            heading: { en: "About the project", cs: "O projektu" },
-                            body: { en: [""], cs: [""] },
+                            heading: { en: "About the project", ne: "परियोजनाको बारेमा" },
+                            body: { en: [""], ne: [""] },
                           },
                         ],
                 });
@@ -288,7 +288,7 @@ export function ArticlesEditor() {
               rows={10}
               value={{
                 en: editing.body?.en.join("\n\n") ?? "",
-                cs: editing.body?.cs.join("\n\n") ?? "",
+                ne: editing.body?.ne.join("\n\n") ?? "",
               }}
               onChange={(val) =>
                 setEditing({
@@ -298,7 +298,7 @@ export function ArticlesEditor() {
                       .split(/\n\s*\n/)
                       .map((s) => s.trim())
                       .filter(Boolean),
-                    cs: val.cs
+                    ne: val.ne
                       .split(/\n\s*\n/)
                       .map((s) => s.trim())
                       .filter(Boolean),
@@ -351,7 +351,7 @@ export function ArticlesEditor() {
                     rows={4}
                     value={{
                       en: sec.body?.en.join("\n\n") ?? "",
-                      cs: sec.body?.cs.join("\n\n") ?? "",
+                      ne: sec.body?.ne.join("\n\n") ?? "",
                     }}
                     onChange={(val) => {
                       const next = [...sections];
@@ -362,7 +362,7 @@ export function ArticlesEditor() {
                             .split(/\n\s*\n/)
                             .map((s) => s.trim())
                             .filter(Boolean),
-                          cs: val.cs
+                          ne: val.ne
                             .split(/\n\s*\n/)
                             .map((s) => s.trim())
                             .filter(Boolean),
@@ -381,8 +381,8 @@ export function ArticlesEditor() {
                           const next = [...sections];
                           const stats = [...(next[idx].stats ?? [])];
                           stats.push({
-                            value: { en: "100%", cs: "100 %" },
-                            label: { en: "Metric label", cs: "Popis metriky" },
+                            value: { en: "100%", ne: "१००%" },
+                            label: { en: "Metric label", ne: "मेट्रिक लेबल" },
                           });
                           next[idx] = { ...next[idx], stats };
                           setEditing({ ...editing, sections: next });
@@ -396,7 +396,7 @@ export function ArticlesEditor() {
                         {sec.stats.map((st, si) => {
                           const valLoc =
                             typeof st.value === "string"
-                              ? { en: st.value, cs: st.value }
+                              ? { en: st.value, ne: st.value }
                               : st.value;
                           return (
                             <div
@@ -457,8 +457,8 @@ export function ArticlesEditor() {
               <SecondaryButton
                 onClick={() => {
                   const newSec: ProjectSection = {
-                    heading: { en: "Section", cs: "Sekce" },
-                    body: { en: [""], cs: [""] },
+                    heading: { en: "Section", ne: "खण्ड" },
+                    body: { en: [""], ne: [""] },
                   };
                   setEditing({ ...editing, sections: [...sections, newSec] });
                 }}
@@ -474,21 +474,36 @@ export function ArticlesEditor() {
             {gallery.map((item, idx) => {
               if (item.type && item.type !== "image") return null;
               return (
-                <div key={idx} className="flex items-start gap-3">
-                  <ImagePreviewThumb
-                    src={item.src}
-                    className="h-16 w-24 shrink-0"
-                  />
-                  <div className="grid flex-1 gap-3 md:grid-cols-2">
-                    <TextInput
-                      placeholder="Image URL"
-                      value={item.src}
-                      onChange={(src) => {
-                        const next = [...gallery];
-                        next[idx] = { ...item, src };
-                        setEditing({ ...editing, gallery: next });
-                      }}
-                    />
+                <div
+                  key={idx}
+                  className="space-y-3 border border-[var(--color-border)] p-3"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-[260px] flex-1">
+                      <DirectMediaUpload
+                        value={item.src}
+                        compact
+                        acceptKind="image"
+                        previewClassName="h-16 w-24"
+                        onChange={(src) => {
+                          const next = [...gallery];
+                          next[idx] = { ...item, src };
+                          setEditing({ ...editing, gallery: next });
+                        }}
+                      />
+                    </div>
+                    <DangerButton
+                      onClick={() =>
+                        setEditing({
+                          ...editing,
+                          gallery: gallery.filter((_, i) => i !== idx),
+                        })
+                      }
+                    >
+                      Remove
+                    </DangerButton>
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-3">
                     <TextInput
                       placeholder="Alt text"
                       value={item.alt ?? ""}
@@ -552,16 +567,6 @@ export function ArticlesEditor() {
                       />
                     </div>
                   </div>
-                  <DangerButton
-                    onClick={() =>
-                      setEditing({
-                        ...editing,
-                        gallery: gallery.filter((_, i) => i !== idx),
-                      })
-                    }
-                  >
-                    Remove
-                  </DangerButton>
                 </div>
               );
             })}

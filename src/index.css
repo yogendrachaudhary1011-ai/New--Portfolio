@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Instrument Sans", system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Instrument Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-serif: "Newsreader", "Noto Serif Devanagari", Georgia, serif;
 }
 
 :root {

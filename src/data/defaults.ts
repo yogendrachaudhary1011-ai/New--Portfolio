@@ -34,50 +34,50 @@ export const DEFAULT_FEATURED_SLIDES: string[] = [
 export const DEFAULT_SERVICES: ServiceItem[] = [
   {
     index: "01",
-    title: { en: "Product design", cs: "Produktový design" },
+    title: { en: "Product design", ne: "प्रोडक्ट डिजाइन" },
     description: {
       en: "End-to-end UX and UI for digital products — from early concepts and user flows to polished interfaces ready to ship. I focus on clarity, structure and details that make products easier to use.",
-      cs: "Komplexní UX a UI pro digitální produkty — od prvních konceptů a uživatelských toků až po vyladěná rozhraní připravená pro vývoj. Soustředím se na přehlednost, strukturu a detaily, které dělají produkty snáz použitelnými.",
+      ne: "डिजिटल प्रोडक्टका लागि सुरुदेखि अन्त्यसम्मको UX र UI डिजाइन — प्रारम्भिक अवधारणा र युजर फ्लोदेखि विकासका लागि तयार परिष्कृत इन्टरफेससम्म। म स्पष्टता, संरचना र प्रयोग सहज बनाउने सूक्ष्म विवरणमा ध्यान दिन्छु।",
     },
   },
   {
     index: "02",
-    title: { en: "Design systems", cs: "Designové systémy" },
+    title: { en: "Design systems", ne: "डिजाइन प्रणाली" },
     description: {
       en: "Scalable design systems with clear foundations, reusable components and practical documentation. Built to support both designers and developers, so the system stays useful beyond handoff.",
-      cs: "Škálovatelné designové systémy s jasnými základy, opakovaně použitelnými komponentami a praktickou dokumentací. Stavím je tak, aby pomáhaly designérům i vývojářům a zůstaly užitečné dlouho po předání projektu.",
+      ne: "स्पष्ट आधार, पुनः प्रयोग गर्न मिल्ने कम्पोनेन्ट र व्यावहारिक डकुमेन्टेसनसहितका विस्तारयोग्य डिजाइन प्रणाली। डिजाइनर र डेभलपर दुवैलाई सहयोग पुग्ने गरी निर्माण गरिएको, ताकि हस्तान्तरणपछि पनि प्रणाली उपयोगी रहोस्।",
     },
   },
   {
     index: "03",
-    title: { en: "Interface direction", cs: "Vizuální směr rozhraní" },
+    title: { en: "Interface direction", ne: "इन्टरफेस दिशा" },
     description: {
       en: "Visual direction for digital products that need a distinct and consistent presence. From typography and motion to imagery and UI details, I help shape interfaces that feel cohesive and memorable.",
-      cs: "Vizuální směr pro digitální produkty, které potřebují svébytný a konzistentní výraz. Od typografie a práce s pohybem přes obraz až po detaily UI pomáhám utvářet rozhraní, která působí soudržně a zůstanou v paměti.",
+      ne: "विशिष्ट र एकरूप पहिचान चाहने डिजिटल प्रोडक्टका लागि भिजुअल दिशा। टाइपोग्राफी र मोसनदेखि तस्बिर र UI विवरणसम्म, एकरूप र स्मरणीय इन्टरफेस आकार दिन मद्दत गर्छु।",
     },
   },
   {
     index: "04",
-    title: { en: "Web design", cs: "Webový design" },
+    title: { en: "Web design", ne: "वेब डिजाइन" },
     description: {
       en: "Thoughtful websites for studios, founders and brands — with a strong sense of typography, structure and visual clarity. Designed to feel considered, expressive and easy to navigate.",
-      cs: "Promyšlené weby pro studia, zakladatele a značky — s důrazem na typografii, strukturu a vizuální přehlednost. Navržené tak, aby působily uváženě, výrazně a snadno se procházely.",
+      ne: "स्टुडियो, संस्थापक र ब्रान्डका लागि विचारशील वेबसाइटहरू — टाइपोग्राफी, संरचना र दृश्य स्पष्टताको बलियो आधारसहित। सोचविचार गरिएको, प्रभावशाली र नेभिगेट गर्न सहज हुने गरी डिजाइन गरिएको।",
     },
   },
   {
     index: "05",
-    title: { en: "Brand identity", cs: "Vizuální identita" },
+    title: { en: "Brand identity", ne: "ब्रान्ड पहिचान" },
     description: {
       en: "Visual identities and brand systems for digital products and modern businesses. Usually developed alongside the product, so brand and interface feel like one coherent experience.",
-      cs: "Vizuální identity a značkové systémy pro digitální produkty i moderní firmy. Obvykle je navrhuji souběžně s produktem, aby značka a rozhraní působily jako jeden celek.",
+      ne: "डिजिटल प्रोडक्ट र आधुनिक व्यवसायका लागि भिजुअल आइडेन्टिटी र ब्रान्ड प्रणाली। सामान्यतया प्रोडक्टसँगै विकास गरिन्छ, ताकि ब्रान्ड र इन्टरफेस एउटै एकीकृत अनुभव जस्तो लागोस्।",
     },
   },
   {
     index: "06",
-    title: { en: "Advisory & audits", cs: "Konzultace a audity" },
+    title: { en: "Advisory & audits", ne: "परामर्श र अडिट" },
     description: {
       en: "Focused design support for teams that need an outside perspective. UX/UI reviews, design system audits and hands-on feedback to identify gaps, sharpen decisions and move work forward.",
-      cs: "Cílená designová podpora pro týmy, které potřebují pohled zvenčí. UX/UI revize, audity designových systémů a konkrétní zpětná vazba, která pomáhá odhalit slabá místa, zpřesnit rozhodnutí a posunout práci dál.",
+      ne: "बाहिरी दृष्टिकोण चाहिने टिमहरूका लागि लक्षित डिजाइन सहयोग। कमजोरी पत्ता लगाउन, निर्णय तिखार्न र काम अघि बढाउन UX/UI समीक्षा, डिजाइन प्रणाली अडिट र व्यावहारिक सुझाव।",
     },
   },
 ];
@@ -86,12 +86,12 @@ export const DEFAULT_TESTIMONIALS: TestimonialItem[] = [
   {
     quote: {
       en: "I’ve been working with Kristián for over two years, and he always delivers top-notch work. He has contributed to the creation of the visual identity, graphic materials, animations, and 3D designs for our virtual F1 league, and his work has had a significant impact on the growth and perception of the entire community. I appreciate his prompt communication, creativity, technical precision, and ability to deliver high-quality results even under tight deadlines. I can wholeheartedly recommend working with him.",
-      cs: "S Kristiánem spolupracuji více než dva roky a vždy odvádí špičkovou práci. Podílel se na tvorbě vizuální identity, grafických materiálů, animací i 3D návrhů pro naši virtuální F1 ligu a jeho práce měla výrazný dopad na růst a vnímání celé komunity. Oceňuji jeho rychlou komunikaci, kreativitu, technickou preciznost a schopnost dodat kvalitní výstupy i v náročných termínech. Spolupráci s ním mohu bez výhrad doporučit.",
+      ne: "म विगत दुई वर्षभन्दा बढी समयदेखि क्रिस्टियानसँग काम गरिरहेको छु, र उनले सधैं उत्कृष्ट स्तरको काम दिन्छन्। हाम्रो भर्चुअल F1 लिगका लागि भिजुअल आइडेन्टिटी, ग्राफिक सामग्री, एनिमेसन र 3D डिजाइन निर्माणमा उनले महत्त्वपूर्ण योगदान दिएका छन्, जसले सम्पूर्ण समुदायको वृद्धि र पहिचानमा ठूलो प्रभाव पारेको छ। उनको छिटो संवाद, सिर्जनशीलता, प्राविधिक सूक्ष्मता र कडा समयसीमाभित्र पनि उच्च गुणस्तरको काम दिने क्षमताको म प्रशंसा गर्छु। म उनलाई पूर्ण विश्वासका साथ सिफारिस गर्छु।",
     },
     author: "Tomáš Šmaha",
     affiliations: [
-      { en: "IT Specialist, Škoda Auto a.s.", cs: "IT specialista, Škoda Auto a.s." },
-      { en: "Owner, ForteXxGaming League", cs: "Majitel, ForteXxGaming League" },
+      { en: "IT Specialist, Škoda Auto a.s.", ne: "IT विशेषज्ञ, Škoda Auto a.s." },
+      { en: "Owner, ForteXxGaming League", ne: "संस्थापक, ForteXxGaming League" },
     ],
   },
 ];
@@ -106,6 +106,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
     emailDisplay: siteMeta.emailDisplay,
     social: { ...siteMeta.social },
     navEnabled: { ...siteMeta.navEnabled },
+    languagesEnabled: { ...siteMeta.languagesEnabled },
   },
   heroPortrait: DEFAULT_HERO_PORTRAIT,
   featuredSlides: [...DEFAULT_FEATURED_SLIDES],
@@ -121,7 +122,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   personalCategories: structuredClone(personalCategories),
   dictionaries: {
     en: structuredClone(dictionaries.en) as unknown as PortfolioDictionary,
-    cs: structuredClone(dictionaries.cs) as unknown as PortfolioDictionary,
+    ne: structuredClone(dictionaries.ne) as unknown as PortfolioDictionary,
   },
 };
 

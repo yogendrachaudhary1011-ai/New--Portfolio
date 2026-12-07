@@ -6,8 +6,12 @@ import {
 } from "react";
 import { DEFAULT_LOCALE } from "../data/locales";
 import type { Locale, PortfolioDictionary } from "../data/types";
+import {
+  getEnabledLocales,
+  resolveEffectiveLocale,
+} from "../utils/siteConfigMerge";
 import { usePortfolioData } from "./PortfolioDataContext";
-import { Link, usePathname, type LinkProps } from "./RouterContext";
+import { Link, usePathname, useRouter, type LinkProps } from "./RouterContext";
 
 export type Dictionary = PortfolioDictionary;
 
@@ -23,19 +27,20 @@ export function localeHref(href: string, locale: Locale): string {
 }
 
 export function getLocaleFromPathname(pathname: string): Locale {
-  if (pathname === "/cs" || pathname.startsWith("/cs/")) {
-    return "cs";
+  if (pathname === "/ne" || pathname.startsWith("/ne/")) {
+    return "ne";
   }
   return "en";
 }
 
 export function stripLocalePrefix(pathname: string): string {
-  const stripped = pathname.replace(/^\/(en|cs)(?=\/|$)/, "");
+  const stripped = pathname.replace(/^\/(en|ne|cs)(?=\/|$)/, "");
   return stripped || "/";
 }
 
 interface LocaleContextValue {
   locale: Locale;
+  enabledLocales: Locale[];
   setLocale: (locale: Locale) => void;
   t: Dictionary;
 }
@@ -44,24 +49,42 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const locale = getLocaleFromPathname(pathname);
+  const { navigate } = useRouter();
   const { siteConfig } = usePortfolioData();
+
+  const enabledLocales = getEnabledLocales(siteConfig.siteMeta.languagesEnabled);
+  const requestedLocale = getLocaleFromPathname(pathname);
+  const locale = resolveEffectiveLocale(requestedLocale, enabledLocales);
+  const stripped = stripLocalePrefix(pathname);
+  const isAdminRoute = stripped === "/admin" || stripped.startsWith("/admin/");
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  useEffect(() => {
+    if (isAdminRoute) return;
+    if (requestedLocale !== locale) {
+      navigate(localeHref(stripped, locale), {
+        replace: true,
+        noTransition: true,
+      });
+    }
+  }, [isAdminRoute, requestedLocale, locale, stripped, navigate]);
+
   const setLocale = (nextLocale: Locale) => {
+    const safeLocale = resolveEffectiveLocale(nextLocale, enabledLocales);
     try {
-      window.localStorage.setItem("site-locale", nextLocale);
+      window.localStorage.setItem("site-locale", safeLocale);
     } catch {
       // ignore storage errors
     }
-    document.documentElement.lang = nextLocale;
+    document.documentElement.lang = safeLocale;
   };
 
   const value: LocaleContextValue = {
     locale,
+    enabledLocales,
     setLocale,
     t: siteConfig.dictionaries[locale],
   };

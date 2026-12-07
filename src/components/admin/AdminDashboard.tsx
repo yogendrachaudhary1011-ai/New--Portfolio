@@ -18,10 +18,12 @@ import { PersonalEditor } from "./PersonalEditor";
 import { ProjectsEditor } from "./ProjectsEditor";
 import { ServicesTestimonialsEditor } from "./ServicesTestimonialsEditor";
 import { SiteHeroEditor } from "./SiteHeroEditor";
+import { TextsEditor } from "./TextsEditor";
 
 type AdminTab =
   | "overview"
   | "site"
+  | "texts"
   | "projects"
   | "services"
   | "articles"
@@ -33,6 +35,7 @@ type AdminTab =
 const NAV_TABS: Array<{ id: AdminTab; label: string }> = [
   { id: "overview", label: "Overview & Seed" },
   { id: "site", label: "Site & Hero" },
+  { id: "texts", label: "All UI & Legal Texts" },
   { id: "projects", label: "Projects" },
   { id: "services", label: "Services & Words" },
   { id: "articles", label: "Articles" },
@@ -319,6 +322,7 @@ export function AdminDashboard() {
           )}
 
           {activeTab === "site" && <SiteHeroEditor />}
+          {activeTab === "texts" && <TextsEditor />}
           {activeTab === "projects" && <ProjectsEditor />}
           {activeTab === "services" && <ServicesTestimonialsEditor />}
           {activeTab === "articles" && <ArticlesEditor />}

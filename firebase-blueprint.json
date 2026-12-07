@@ -42,7 +42,7 @@
       "properties": {
         "siteMeta": {
           "type": "object",
-          "description": "Brand name, location, email, social URLs, and nav toggles."
+          "description": "Brand name, location, email, social URLs, and nav/language toggles."
         },
         "heroPortrait": {
           "type": "string",
@@ -71,7 +71,7 @@
         },
         "dictionaries": {
           "type": "object",
-          "description": "Localized EN and CS UI and narrative text dictionaries."
+          "description": "Localized EN and NE UI and narrative text dictionaries."
         },
         "updatedBy": {
           "type": "string",
@@ -118,7 +118,7 @@
         },
         "title": {
           "type": "object",
-          "description": "Localized EN/CS project title."
+          "description": "Localized EN/NE project title."
         },
         "category": {
           "type": "string",
@@ -127,7 +127,7 @@
         },
         "tileDescription": {
           "type": "object",
-          "description": "Localized EN/CS short tile description."
+          "description": "Localized EN/NE short tile description."
         },
         "year": {
           "type": "string",
@@ -197,7 +197,7 @@
         },
         "caseStudyComing": {
           "type": "boolean",
-          "description": "If true, shows Soon/Brzy badge."
+          "description": "If true, shows Soon/छिट्टै badge."
         },
         "showreel": {
           "type": "array",
@@ -205,7 +205,7 @@
         },
         "summary": {
           "type": "object",
-          "description": "Localized EN/CS case study lead headline."
+          "description": "Localized EN/NE case study lead headline."
         },
         "sections": {
           "type": "array",
@@ -245,11 +245,11 @@
         },
         "title": {
           "type": "object",
-          "description": "Localized EN/CS article headline."
+          "description": "Localized EN/NE article headline."
         },
         "description": {
           "type": "object",
-          "description": "Localized EN/CS short card description."
+          "description": "Localized EN/NE short card description."
         },
         "image": {
           "type": "string",
@@ -282,11 +282,11 @@
         },
         "summary": {
           "type": "object",
-          "description": "Localized EN/CS article lead summary."
+          "description": "Localized EN/NE article lead summary."
         },
         "body": {
           "type": "object",
-          "description": "Localized EN/CS array of body paragraphs."
+          "description": "Localized EN/NE array of body paragraphs."
         },
         "sections": {
           "type": "array",
@@ -408,7 +408,7 @@
         },
         "locale": {
           "type": "string",
-          "enum": ["en", "cs"],
+          "enum": ["en", "ne"],
           "maxLength": 8,
           "description": "Active UI locale on submission."
         },
@@ -435,6 +435,62 @@
         }
       },
       "required": ["name", "email", "message", "status", "createdAt", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Uploaded image or video file stored directly in Firestore as a bounded base64 data URL and referenced via db://media/{assetId}.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 120,
+          "description": "Media asset ID matching document ID."
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 950000,
+          "description": "Base64 data:image/... or data:video/... payload."
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Uploaded MIME type."
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Original uploaded file name."
+        },
+        "byteSize": {
+          "type": "number",
+          "description": "Encoded string byte/char size (<= 950000)."
+        },
+        "width": {
+          "type": "number",
+          "description": "Optional intrinsic pixel width."
+        },
+        "height": {
+          "type": "number",
+          "description": "Optional intrinsic pixel height."
+        },
+        "uploadedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of admin who uploaded the asset."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "dataUrl", "mimeType", "fileName", "byteSize", "uploadedBy", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -461,6 +517,10 @@
     "/contactMessages/{messageId}": {
       "schema": { "$ref": "#/entities/ContactMessage" },
       "description": "Contact form submissions (public create with strict status='new', admin-only read/list/update/delete)."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Uploaded image/video media blobs (public get by assetId, admin-only list/create/update/delete)."
     }
   }
 }

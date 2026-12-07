@@ -3,26 +3,25 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type {
   GalleryItem,
-  Localized,
   PersonalCategoryData,
   PersonalCategoryId,
+  PersonalFilterTag,
 } from "../data/types";
 import { LocaleLink, useLocale } from "../context/LocaleContext";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { cn } from "../utils/cn";
 import { pickLocalized } from "../utils/i18n";
 import { MediaImage } from "./MediaImage";
+import { MediaVideo } from "./MediaVideo";
 import { Reveal } from "./Reveal";
 
-const PHOTOGRAPHY_FILTERS: Array<{ id: string; label: Localized<string> }> = [
-  { id: "sport", label: { en: "Sport", cs: "Sport" } },
-  { id: "people", label: { en: "People", cs: "Lidé" } },
-  { id: "nature", label: { en: "Nature & Urban", cs: "Příroda a město" } },
-  { id: "product", label: { en: "Product", cs: "Produkt" } },
-  { id: "other", label: { en: "Other", cs: "Ostatní" } },
+const PHOTOGRAPHY_FILTER_KEYS: PersonalFilterTag[] = [
+  "sport",
+  "people",
+  "nature",
+  "product",
+  "other",
 ];
-
-const FILTER_ALL: Localized<string> = { en: "All", cs: "Vše" };
 
 function getItemCategory(item: GalleryItem): string {
   return "category" in item && item.category ? item.category : "other";
@@ -156,7 +155,7 @@ function Lightbox({
           onClick={(e) => e.stopPropagation()}
         >
           {media.kind === "video" ? (
-            <video
+            <MediaVideo
               key={media.src}
               src={media.src}
               autoPlay
@@ -167,7 +166,7 @@ function Lightbox({
               className="max-h-[80vh] max-w-[92vw]"
             />
           ) : (
-            <img
+            <MediaImage
               key={media.src}
               src={media.src}
               alt={media.alt}
@@ -226,7 +225,7 @@ function MasonryTileMedia({ item }: { item: GalleryItem }) {
   if (item.type === "ambient") return null;
   if (item.type === "video") {
     return (
-      <video
+      <MediaVideo
         src={item.src}
         autoPlay
         muted
@@ -308,7 +307,7 @@ export function PersonalHub({
 export function PersonalCategory({ category }: { category: PersonalCategoryData }) {
   const { getPersonalGallery } = usePortfolioData();
   const items = getPersonalGallery(category.id as PersonalCategoryId);
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
 
@@ -319,7 +318,7 @@ export function PersonalCategory({ category }: { category: PersonalCategoryData 
 
   const availableFilters = useMemo(() => {
     const present = new Set(items.map(getItemCategory));
-    return PHOTOGRAPHY_FILTERS.filter((f) => present.has(f.id));
+    return PHOTOGRAPHY_FILTER_KEYS.filter((key) => present.has(key));
   }, [items]);
 
   const filteredItems = useMemo(
@@ -348,16 +347,16 @@ export function PersonalCategory({ category }: { category: PersonalCategoryData 
           {showFilters && (
             <ul role="tablist" className="mb-8 flex flex-wrap gap-2 md:mb-11">
               <FilterTab
-                label={pickLocalized(FILTER_ALL, locale)}
+                label={t.personal.filters.all}
                 active={activeFilter === null}
                 onClick={() => setActiveFilter(null)}
               />
-              {availableFilters.map((filter) => (
+              {availableFilters.map((filterKey) => (
                 <FilterTab
-                  key={filter.id}
-                  label={pickLocalized(filter.label, locale)}
-                  active={activeFilter === filter.id}
-                  onClick={() => setActiveFilter(filter.id)}
+                  key={filterKey}
+                  label={t.personal.filters[filterKey]}
+                  active={activeFilter === filterKey}
+                  onClick={() => setActiveFilter(filterKey)}
                 />
               ))}
             </ul>
@@ -371,7 +370,7 @@ export function PersonalCategory({ category }: { category: PersonalCategoryData 
               {filteredItems.map((item, i) => {
                 const key =
                   ("src" in item
-                    ? item.src
+                    ? (item.src ?? "")
                     : "after" in item
                       ? item.after
                       : "") + i;
@@ -405,7 +404,7 @@ export function PersonalCategory({ category }: { category: PersonalCategoryData 
             </div>
           ) : (
             <p className="text-[15px] text-[var(--color-text-muted)]">
-              Nothing here yet.
+              {t.personal.empty}
             </p>
           )}
         </div>

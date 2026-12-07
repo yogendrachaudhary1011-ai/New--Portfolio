@@ -64,7 +64,7 @@ export function ServicesTestimonialsEditor() {
             label="Section Heading"
             value={{
               en: draft.dictionaries.en.home.services.heading,
-              cs: draft.dictionaries.cs.home.services.heading,
+              ne: draft.dictionaries.ne.home.services.heading,
             }}
             onChange={(val) =>
               setDraft((p) => ({
@@ -77,11 +77,11 @@ export function ServicesTestimonialsEditor() {
                       services: { ...p.dictionaries.en.home.services, heading: val.en },
                     },
                   },
-                  cs: {
-                    ...p.dictionaries.cs,
+                  ne: {
+                    ...p.dictionaries.ne,
                     home: {
-                      ...p.dictionaries.cs.home,
-                      services: { ...p.dictionaries.cs.home.services, heading: val.cs },
+                      ...p.dictionaries.ne.home,
+                      services: { ...p.dictionaries.ne.home.services, heading: val.ne },
                     },
                   },
                 },
@@ -92,7 +92,7 @@ export function ServicesTestimonialsEditor() {
             label="CTA Banner Text"
             value={{
               en: draft.dictionaries.en.home.services.ctaLine,
-              cs: draft.dictionaries.cs.home.services.ctaLine,
+              ne: draft.dictionaries.ne.home.services.ctaLine,
             }}
             onChange={(val) =>
               setDraft((p) => ({
@@ -105,11 +105,11 @@ export function ServicesTestimonialsEditor() {
                       services: { ...p.dictionaries.en.home.services, ctaLine: val.en },
                     },
                   },
-                  cs: {
-                    ...p.dictionaries.cs,
+                  ne: {
+                    ...p.dictionaries.ne,
                     home: {
-                      ...p.dictionaries.cs.home,
-                      services: { ...p.dictionaries.cs.home.services, ctaLine: val.cs },
+                      ...p.dictionaries.ne.home,
+                      services: { ...p.dictionaries.ne.home.services, ctaLine: val.ne },
                     },
                   },
                 },
@@ -120,7 +120,7 @@ export function ServicesTestimonialsEditor() {
             label="CTA Button Label"
             value={{
               en: draft.dictionaries.en.home.services.ctaButton,
-              cs: draft.dictionaries.cs.home.services.ctaButton,
+              ne: draft.dictionaries.ne.home.services.ctaButton,
             }}
             onChange={(val) =>
               setDraft((p) => ({
@@ -136,13 +136,13 @@ export function ServicesTestimonialsEditor() {
                       },
                     },
                   },
-                  cs: {
-                    ...p.dictionaries.cs,
+                  ne: {
+                    ...p.dictionaries.ne,
                     home: {
-                      ...p.dictionaries.cs.home,
+                      ...p.dictionaries.ne.home,
                       services: {
-                        ...p.dictionaries.cs.home.services,
-                        ctaButton: val.cs,
+                        ...p.dictionaries.ne.home.services,
+                        ctaButton: val.ne,
                       },
                     },
                   },
@@ -219,8 +219,8 @@ export function ServicesTestimonialsEditor() {
                     ...p.services,
                     {
                       index: String(p.services.length + 1).padStart(2, "0"),
-                      title: { en: "New Service", cs: "Nová služba" },
-                      description: { en: "", cs: "" },
+                      title: { en: "New Service", ne: "नयाँ सेवा" },
+                      description: { en: "", ne: "" },
                     },
                   ],
                 }))
@@ -324,7 +324,7 @@ export function ServicesTestimonialsEditor() {
                         ...testimonials[idx],
                         affiliations: [
                           ...testimonials[idx].affiliations,
-                          { en: "", cs: "" },
+                          { en: "", ne: "" },
                         ],
                       };
                       return { ...p, testimonials };
@@ -345,8 +345,8 @@ export function ServicesTestimonialsEditor() {
                     ...p.testimonials,
                     {
                       author: "Client Name",
-                      quote: { en: "", cs: "" },
-                      affiliations: [{ en: "Role, Company", cs: "Role, Firma" }],
+                      quote: { en: "", ne: "" },
+                      affiliations: [{ en: "Role, Company", ne: "पद, कम्पनी" }],
                     },
                   ],
                 }))

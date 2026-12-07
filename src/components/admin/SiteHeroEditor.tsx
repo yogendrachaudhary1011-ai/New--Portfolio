@@ -6,8 +6,9 @@ import {
   AdminCard,
   AdminSectionHeader,
   DangerButton,
+  DirectMediaUpload,
   FieldLabel,
-  ImagePreviewThumb,
+  MultiMediaUploadButton,
   PrimaryButton,
   SecondaryButton,
   TextArea,
@@ -43,7 +44,7 @@ export function SiteHeroEditor() {
   };
 
   const updateDictHero = (
-    loc: "en" | "cs",
+    loc: "en" | "ne",
     patch: Partial<SiteConfigData["dictionaries"]["en"]["hero"]>
   ) => {
     setDraft((prev) => ({
@@ -62,7 +63,7 @@ export function SiteHeroEditor() {
   };
 
   const updateHeroMeta = (
-    loc: "en" | "cs",
+    loc: "en" | "ne",
     key: keyof SiteConfigData["dictionaries"]["en"]["hero"]["meta"],
     val: string
   ) => {
@@ -88,7 +89,7 @@ export function SiteHeroEditor() {
     <div className="space-y-6">
       <AdminSectionHeader
         title="Site & Hero Settings"
-        description="Control global identity, navigation availability, social links, hero typography (EN/CS), portrait image, featured slideshow, and footer/CTA copy."
+        description="Control global identity, navigation availability, social links, hero typography (EN/NE), portrait image, featured slideshow, and footer/CTA copy."
         actions={
           <>
             <SecondaryButton onClick={() => setDraft(structuredClone(siteConfig))}>
@@ -232,28 +233,58 @@ export function SiteHeroEditor() {
             ))}
           </div>
         </div>
+
+        <div className="mt-6 border-t border-[var(--color-border)] pt-5">
+          <FieldLabel>Languages Enabled (Public Site)</FieldLabel>
+          <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
+            Enable or disable public languages. When only one language is enabled, the language switcher hides automatically and visitors are routed to the active language.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-6">
+            {(
+              [
+                { key: "en", label: "English (EN)" },
+                { key: "ne", label: "Nepali (NE)" },
+              ] as const
+            ).map(({ key, label }) => (
+              <ToggleCheckbox
+                key={key}
+                label={label}
+                checked={draft.siteMeta.languagesEnabled[key]}
+                onChange={(checked) => {
+                  const next = {
+                    ...draft.siteMeta.languagesEnabled,
+                    [key]: checked,
+                  };
+                  if (!next.en && !next.ne) {
+                    toast("At least one language must remain enabled.", "error");
+                    return;
+                  }
+                  setDraft((p) => ({
+                    ...p,
+                    siteMeta: {
+                      ...p.siteMeta,
+                      languagesEnabled: next,
+                    },
+                  }));
+                }}
+              />
+            ))}
+          </div>
+        </div>
       </AdminCard>
 
       <AdminCard title="Hero Portrait & Copy">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start">
-          <ImagePreviewThumb
-            src={draft.heroPortrait}
-            alt="Hero portrait"
-            className="h-36 w-32 shrink-0"
-          />
-          <div className="flex-1">
-            <FieldLabel>Hero Portrait Image Path / URL</FieldLabel>
-            <TextInput
-              value={draft.heroPortrait}
-              maxLength={1000}
-              onChange={(heroPortrait) => setDraft((p) => ({ ...p, heroPortrait }))}
-              placeholder="/images/hero_portrait.jpeg or https://..."
-            />
-          </div>
-        </div>
+        <DirectMediaUpload
+          label="Hero Portrait Image"
+          value={draft.heroPortrait}
+          acceptKind="image"
+          previewClassName="h-36 w-32"
+          helperText="Drag & drop or upload directly to Firestore"
+          onChange={(heroPortrait) => setDraft((p) => ({ ...p, heroPortrait }))}
+        />
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          {(["en", "cs"] as const).map((loc) => {
+          {(["en", "ne"] as const).map((loc) => {
             const hero = draft.dictionaries[loc].hero;
             return (
               <div
@@ -369,12 +400,13 @@ export function SiteHeroEditor() {
       <AdminCard title={`Featured Homepage Slideshow (${draft.featuredSlides.length}/30)`}>
         <div className="space-y-3">
           {draft.featuredSlides.map((slide, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <ImagePreviewThumb src={slide} className="h-14 w-24 shrink-0" />
-              <div className="flex-1">
-                <TextInput
+            <div key={i} className="flex flex-wrap items-center gap-3">
+              <div className="min-w-[260px] flex-1">
+                <DirectMediaUpload
                   value={slide}
-                  maxLength={1000}
+                  compact
+                  acceptKind="image"
+                  previewClassName="h-14 w-24"
                   onChange={(val) =>
                     setDraft((p) => {
                       const next = [...p.featuredSlides];
@@ -397,23 +429,27 @@ export function SiteHeroEditor() {
             </div>
           ))}
           {draft.featuredSlides.length < 30 && (
-            <SecondaryButton
-              onClick={() =>
+            <MultiMediaUploadButton
+              label="+ Upload Slide(s)"
+              acceptKind="image"
+              maxFiles={30 - draft.featuredSlides.length}
+              onUploadedMany={(results) =>
                 setDraft((p) => ({
                   ...p,
-                  featuredSlides: [...p.featuredSlides, "/images/eqvista/eqvista_1.jpg"],
+                  featuredSlides: [
+                    ...p.featuredSlides,
+                    ...results.map((r) => r.ref),
+                  ].slice(0, 30),
                 }))
               }
-            >
-              + Add Slide
-            </SecondaryButton>
+            />
           )}
         </div>
       </AdminCard>
 
       <AdminCard title="Home Section Headings, Navigation Role, Work & Contact Copy">
         <div className="grid gap-6 md:grid-cols-2">
-          {(["en", "cs"] as const).map((loc) => {
+          {(["en", "ne"] as const).map((loc) => {
             const d = draft.dictionaries[loc];
             return (
               <div

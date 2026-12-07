@@ -57,31 +57,31 @@ service cloud.firestore {
     function isLocalizedTitle(val, maxLen) {
       return (val is string && val.size() >= 1 && val.size() <= maxLen) ||
         (val is map &&
-          val.keys().hasAll(['en', 'cs']) &&
-          val.keys().hasOnly(['en', 'cs']) &&
+          val.keys().hasAll(['en', 'ne']) &&
+          val.keys().hasOnly(['en', 'ne']) &&
           isStr(val.en, 1, maxLen) &&
-          isStr(val.cs, 1, maxLen));
+          isStr(val.ne, 1, maxLen));
     }
 
     function isOptLocalizedStr(data, key, maxLen) {
       return !(key in data) || (
         data[key] is map &&
-        data[key].keys().hasAll(['en', 'cs']) &&
-        data[key].keys().hasOnly(['en', 'cs']) &&
+        data[key].keys().hasAll(['en', 'ne']) &&
+        data[key].keys().hasOnly(['en', 'ne']) &&
         isStr(data[key].en, 0, maxLen) &&
-        isStr(data[key].cs, 0, maxLen)
+        isStr(data[key].ne, 0, maxLen)
       );
     }
 
     function isOptLocalizedList(data, key, maxItems) {
       return !(key in data) || (
         data[key] is map &&
-        data[key].keys().hasAll(['en', 'cs']) &&
-        data[key].keys().hasOnly(['en', 'cs']) &&
+        data[key].keys().hasAll(['en', 'ne']) &&
+        data[key].keys().hasOnly(['en', 'ne']) &&
         data[key].en is list &&
         data[key].en.size() <= maxItems &&
-        data[key].cs is list &&
-        data[key].cs.size() <= maxItems
+        data[key].ne is list &&
+        data[key].ne.size() <= maxItems
       );
     }
 
@@ -136,10 +136,10 @@ service cloud.firestore {
         data.personalCategories is list &&
         data.personalCategories.size() <= 12 &&
         data.dictionaries is map &&
-        data.dictionaries.keys().hasAll(['en', 'cs']) &&
-        data.dictionaries.keys().hasOnly(['en', 'cs']) &&
+        data.dictionaries.keys().hasAll(['en', 'ne']) &&
+        data.dictionaries.keys().hasOnly(['en', 'ne']) &&
         data.dictionaries.en is map &&
-        data.dictionaries.cs is map &&
+        data.dictionaries.ne is map &&
         data.updatedBy == request.auth.uid &&
         data.updatedAt == request.time;
     }
@@ -317,7 +317,7 @@ service cloud.firestore {
         isStr(data.email, 3, 254) &&
         isOptStr(data, 'subject', 200) &&
         isStr(data.message, 1, 5000) &&
-        (!('locale' in data) || data.locale in ['en', 'cs']) &&
+        (!('locale' in data) || data.locale in ['en', 'ne']) &&
         data.status == 'new' &&
         data.createdAt == request.time &&
         data.updatedAt == request.time;
@@ -335,6 +335,45 @@ service cloud.firestore {
         isOptStr(data, 'adminNote', 2000) &&
         data.createdAt == oldData.createdAt &&
         data.updatedAt == request.time;
+    }
+
+    function isValidMediaAsset(data, docId) {
+      return data.keys().hasAll([
+          'id',
+          'dataUrl',
+          'mimeType',
+          'fileName',
+          'byteSize',
+          'uploadedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'dataUrl',
+          'mimeType',
+          'fileName',
+          'byteSize',
+          'width',
+          'height',
+          'uploadedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id == docId &&
+        isStr(data.id, 1, 120) &&
+        isStr(data.dataUrl, 16, 950000) &&
+        (data.dataUrl[0:11] == 'data:image/' || data.dataUrl[0:11] == 'data:video/') &&
+        isStr(data.mimeType, 5, 100) &&
+        isStr(data.fileName, 1, 200) &&
+        data.byteSize is number &&
+        data.byteSize > 0 &&
+        data.byteSize <= 950000 &&
+        (!('width' in data) || (data.width is number && data.width > 0 && data.width <= 20000)) &&
+        (!('height' in data) || (data.height is number && data.height > 0 && data.height <= 20000)) &&
+        data.uploadedBy == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
     }
 
     // -------------------------------------------------------------------------
@@ -422,6 +461,22 @@ service cloud.firestore {
       allow create: if isValidId(messageId) && isValidContactCreate(incoming());
       allow update: if isAdmin() && isValidId(messageId) && isValidContactUpdate(incoming(), existing());
       allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    match /mediaAssets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaAsset(incoming(), assetId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaAsset(incoming(), assetId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(assetId);
     }
   }
 }

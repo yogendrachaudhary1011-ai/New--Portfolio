@@ -1,6 +1,11 @@
-import type { ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import type { Localized } from "../../data/types";
 import { cn } from "../../utils/cn";
+import {
+  uploadMediaFileToFirestore,
+  useResolvedMediaSrc,
+  type UploadedMediaResult,
+} from "../../utils/mediaStore";
 
 export function AdminSectionHeader({
   title,
@@ -146,14 +151,14 @@ export function LocalizedInput({
   onChange,
   maxLength,
   placeholderEn,
-  placeholderCs,
+  placeholderNe,
 }: {
   label: string;
   value: Localized<string>;
   onChange: (next: Localized<string>) => void;
   maxLength?: number;
   placeholderEn?: string;
-  placeholderCs?: string;
+  placeholderNe?: string;
 }) {
   return (
     <div>
@@ -172,13 +177,13 @@ export function LocalizedInput({
         </div>
         <div>
           <span className="text-[10px] uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
-            Czech (CS)
+            Nepali (NE)
           </span>
           <TextInput
-            value={value.cs}
+            value={value.ne}
             maxLength={maxLength}
-            placeholder={placeholderCs}
-            onChange={(cs) => onChange({ ...value, cs })}
+            placeholder={placeholderNe}
+            onChange={(ne) => onChange({ ...value, ne })}
           />
         </div>
       </div>
@@ -216,13 +221,13 @@ export function LocalizedTextArea({
         </div>
         <div>
           <span className="text-[10px] uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
-            Czech (CS)
+            Nepali (NE)
           </span>
           <TextArea
             rows={rows}
             maxLength={maxLength}
-            value={value.cs}
-            onChange={(cs) => onChange({ ...value, cs })}
+            value={value.ne}
+            onChange={(ne) => onChange({ ...value, ne })}
           />
         </div>
       </div>
@@ -346,12 +351,20 @@ export function DangerButton({
 export function ImagePreviewThumb({
   src,
   alt = "Preview",
+  mediaType,
   className = "h-20 w-28",
 }: {
   src: string;
   alt?: string;
+  mediaType?: "image" | "video";
   className?: string;
 }) {
+  const { resolvedSrc, loading } = useResolvedMediaSrc(src);
+  const looksLikeVideo =
+    mediaType === "video" ||
+    (resolvedSrc?.startsWith("data:video/") ?? false) ||
+    /\.(mp4|webm|mov)(\?|$)/i.test(src);
+
   if (!src.trim()) {
     return (
       <div
@@ -360,10 +373,24 @@ export function ImagePreviewThumb({
           className
         )}
       >
-        No image
+        No media
       </div>
     );
   }
+
+  if (loading || !resolvedSrc) {
+    return (
+      <div
+        className={cn(
+          "flex items-center justify-center border border-[var(--color-border)] bg-[#0b0d0f] text-[10px] text-[var(--color-text-muted)]",
+          className
+        )}
+      >
+        Loading…
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -371,14 +398,234 @@ export function ImagePreviewThumb({
         className
       )}
     >
-      <img
-        src={src}
-        alt={alt}
-        className="h-full w-full object-cover"
-        onError={(e) => {
-          e.currentTarget.style.opacity = "0.25";
+      {looksLikeVideo ? (
+        <video
+          src={resolvedSrc}
+          muted
+          playsInline
+          loop
+          autoPlay
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <img
+          src={resolvedSrc}
+          alt={alt}
+          className="h-full w-full object-cover"
+          onError={(e) => {
+            e.currentTarget.style.opacity = "0.25";
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+export function DirectMediaUpload({
+  label,
+  value,
+  onChange,
+  onUploaded,
+  acceptKind = "image",
+  mediaType,
+  previewClassName = "h-24 w-36",
+  allowClear = false,
+  compact = false,
+  helperText,
+}: {
+  label?: string;
+  value: string;
+  onChange: (nextRef: string) => void;
+  onUploaded?: (result: UploadedMediaResult) => void;
+  acceptKind?: "image" | "video" | "any";
+  mediaType?: "image" | "video";
+  previewClassName?: string;
+  allowClear?: boolean;
+  compact?: boolean;
+  helperText?: string;
+}) {
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastMeta, setLastMeta] = useState<string | null>(null);
+
+  const acceptAttr =
+    acceptKind === "video"
+      ? "video/mp4,video/webm,video/quicktime"
+      : acceptKind === "any"
+        ? "image/*,video/mp4,video/webm,video/quicktime"
+        : "image/*";
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file || uploading) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const res = await uploadMediaFileToFirestore(file, acceptKind);
+      onChange(res.ref);
+      onUploaded?.(res);
+      const kb = (res.byteSize / 1024).toFixed(0);
+      setLastMeta(`Saved to Firestore (${kb} KB)`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  const statusTag = value.startsWith("db://media/")
+    ? "Stored in Firestore DB"
+    : value.trim()
+      ? "Bundled default asset"
+      : "No file selected";
+
+  return (
+    <div className="space-y-1.5">
+      {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
         }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          void handleFile(e.dataTransfer.files?.[0]);
+        }}
+        className={cn(
+          "flex flex-wrap items-center gap-3 border p-2.5 transition-colors",
+          dragging
+            ? "border-[#AEA8FE] bg-[#AEA8FE]/10"
+            : "border-[var(--color-border)] bg-[#16191d]/60",
+          compact ? "p-2" : "p-3"
+        )}
+      >
+        <ImagePreviewThumb
+          src={value}
+          mediaType={mediaType}
+          className={cn("shrink-0", previewClassName)}
+        />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              id={inputId}
+              ref={inputRef}
+              type="file"
+              accept={acceptAttr}
+              disabled={uploading}
+              onChange={(e) => void handleFile(e.target.files?.[0])}
+              className="sr-only"
+            />
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => inputRef.current?.click()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/80 bg-white px-3.5 text-[12px] font-medium text-black transition-colors hover:bg-transparent hover:text-white disabled:opacity-50"
+            >
+              {uploading
+                ? "Uploading…"
+                : value.trim()
+                  ? "Replace File"
+                  : acceptKind === "video"
+                    ? "Upload Video"
+                    : "Upload Image"}
+            </button>
+            {allowClear && value.trim() && (
+              <DangerButton
+                className="h-8 px-3 text-[11px]"
+                onClick={() => {
+                  onChange("");
+                  setLastMeta(null);
+                  setError(null);
+                }}
+              >
+                Clear
+              </DangerButton>
+            )}
+          </div>
+          <p className="truncate text-[11px] text-[var(--color-text-muted)]">
+            {lastMeta ? `${lastMeta} · ` : ""}
+            {statusTag}
+            {helperText ? ` · ${helperText}` : ""}
+          </p>
+          {error && (
+            <p className="text-[11px] text-[#ff868a]">{error}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function MultiMediaUploadButton({
+  label,
+  acceptKind = "image",
+  maxFiles = 20,
+  disabled,
+  onUploadedMany,
+}: {
+  label: string;
+  acceptKind?: "image" | "video" | "any";
+  maxFiles?: number;
+  disabled?: boolean;
+  onUploadedMany: (results: UploadedMediaResult[]) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const acceptAttr =
+    acceptKind === "video"
+      ? "video/mp4,video/webm,video/quicktime"
+      : acceptKind === "any"
+        ? "image/*,video/mp4,video/webm,video/quicktime"
+        : "image/*";
+
+  const handleFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0 || busy) return;
+    setBusy(true);
+    setError(null);
+    const chosen = Array.from(fileList).slice(0, maxFiles);
+    const uploaded: UploadedMediaResult[] = [];
+    try {
+      for (const f of chosen) {
+        const res = await uploadMediaFileToFirestore(f, acceptKind);
+        uploaded.push(res);
+      }
+      if (uploaded.length > 0) {
+        onUploadedMany(uploaded);
+      }
+    } catch (err) {
+      if (uploaded.length > 0) onUploadedMany(uploaded);
+      setError(err instanceof Error ? err.message : "Failed to upload one or more files.");
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="inline-flex flex-col items-start gap-1">
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept={acceptAttr}
+        disabled={disabled || busy}
+        onChange={(e) => void handleFiles(e.target.files)}
+        className="sr-only"
       />
+      <SecondaryButton
+        disabled={disabled || busy}
+        onClick={() => inputRef.current?.click()}
+      >
+        {busy ? "Uploading to Firestore…" : label}
+      </SecondaryButton>
+      {error && <span className="text-[11px] text-[#ff868a]">{error}</span>}
     </div>
   );
 }

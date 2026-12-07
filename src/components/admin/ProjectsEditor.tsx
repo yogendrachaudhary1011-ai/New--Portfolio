@@ -17,10 +17,12 @@ import {
   AdminSectionHeader,
   ConfirmDialog,
   DangerButton,
+  DirectMediaUpload,
   FieldLabel,
   ImagePreviewThumb,
   LocalizedInput,
   LocalizedTextArea,
+  MultiMediaUploadButton,
   PrimaryButton,
   SecondaryButton,
   TextInput,
@@ -28,9 +30,9 @@ import {
 } from "./AdminShared";
 
 function toLocalized(val: string | Localized<string> | undefined): Localized<string> {
-  if (!val) return { en: "", cs: "" };
-  if (typeof val === "string") return { en: val, cs: val };
-  return { en: val.en ?? "", cs: val.cs ?? "" };
+  if (!val) return { en: "", ne: "" };
+  if (typeof val === "string") return { en: val, ne: val };
+  return { en: val.en ?? "", ne: val.ne ?? "" };
 }
 
 function emptyProject(nextSortOrder: number): Project {
@@ -38,9 +40,9 @@ function emptyProject(nextSortOrder: number): Project {
     slug: `new-project-${Date.now()}`,
     sortOrder: nextSortOrder,
     tags: ["ux-ui"],
-    title: { en: "New Project", cs: "Nový projekt" },
+    title: { en: "New Project", ne: "नयाँ परियोजना" },
     category: "UX/UI",
-    tileDescription: { en: "", cs: "" },
+    tileDescription: { en: "", ne: "" },
     year: String(new Date().getFullYear()),
     role: "UX/UI Designer",
     client: "",
@@ -53,12 +55,12 @@ function emptyProject(nextSortOrder: number): Project {
     hidden: false,
     caseStudyComing: false,
     showreel: [],
-    summary: { en: "", cs: "" },
+    summary: { en: "", ne: "" },
     sections: [
       {
         slot: "overview",
-        heading: { en: "Overview", cs: "Přehled" },
-        body: { en: [""], cs: [""] },
+        heading: { en: "Overview", ne: "सारांश" },
+        body: { en: [""], ne: [""] },
       },
     ],
     gallery: [],
@@ -87,7 +89,7 @@ export function ProjectsEditor() {
   const handleSave = async () => {
     if (!editing) return;
     if (!editing.image.trim()) {
-      toast("Cover Image URL / Path is required.", "error");
+      toast("Please upload a cover image.", "error");
       return;
     }
     const cleanSlug = sanitizeSlugId(editing.slug);
@@ -276,7 +278,7 @@ export function ProjectsEditor() {
           </div>
         </AdminCard>
 
-        <AdminCard title="Titles & Summaries (EN / CS)">
+        <AdminCard title="Titles & Summaries (EN / NE)">
           <div className="space-y-4">
             <LocalizedInput
               label="Project Title"
@@ -286,7 +288,7 @@ export function ProjectsEditor() {
             <LocalizedTextArea
               label="Tile Description (Homepage Grid)"
               rows={2}
-              value={editing.tileDescription ?? { en: "", cs: "" }}
+              value={editing.tileDescription ?? { en: "", ne: "" }}
               onChange={(tileDescription) =>
                 setEditing({ ...editing, tileDescription })
               }
@@ -294,26 +296,23 @@ export function ProjectsEditor() {
             <LocalizedTextArea
               label="Case Study Lead Headline (Summary)"
               rows={2}
-              value={editing.summary ?? { en: "", cs: "" }}
+              value={editing.summary ?? { en: "", ne: "" }}
               onChange={(summary) => setEditing({ ...editing, summary })}
             />
           </div>
         </AdminCard>
 
         <AdminCard title="Cover Image & Showreel Frames">
-          <div className="flex flex-col gap-4 md:flex-row md:items-start">
-            <ImagePreviewThumb
-              src={editing.image}
-              className="h-32 w-44 shrink-0"
+          <div className="space-y-4">
+            <DirectMediaUpload
+              label="Cover Image"
+              value={editing.image}
+              acceptKind="image"
+              previewClassName="h-32 w-44"
+              helperText="Uploaded directly to Firestore database"
+              onChange={(image) => setEditing({ ...editing, image })}
             />
-            <div className="grid flex-1 gap-3 md:grid-cols-2">
-              <div className="md:col-span-2">
-                <FieldLabel>Cover Image URL / Path</FieldLabel>
-                <TextInput
-                  value={editing.image}
-                  onChange={(image) => setEditing({ ...editing, image })}
-                />
-              </div>
+            <div className="grid gap-3 md:grid-cols-2">
               <div>
                 <FieldLabel>Image Alt Text</FieldLabel>
                 <TextInput
@@ -350,27 +349,35 @@ export function ProjectsEditor() {
           </div>
 
           <div className="mt-6 border-t border-[var(--color-border)] pt-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <FieldLabel>Hover Showreel Frames ({showreel.length}/30)</FieldLabel>
-              <SecondaryButton
-                onClick={() =>
-                  setEditing({
-                    ...editing,
-                    showreel: [...showreel, editing.image],
-                  })
-                }
-              >
-                + Add Frame
-              </SecondaryButton>
+              {showreel.length < 30 && (
+                <MultiMediaUploadButton
+                  label="+ Upload Showreel Frame(s)"
+                  acceptKind="image"
+                  maxFiles={30 - showreel.length}
+                  onUploadedMany={(results) =>
+                    setEditing({
+                      ...editing,
+                      showreel: [...showreel, ...results.map((r) => r.ref)].slice(
+                        0,
+                        30
+                      ),
+                    })
+                  }
+                />
+              )}
             </div>
             {showreel.length > 0 && (
               <div className="mt-3 space-y-2">
                 {showreel.map((frame, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <ImagePreviewThumb src={frame} className="h-12 w-16 shrink-0" />
-                    <div className="flex-1">
-                      <TextInput
+                  <div key={i} className="flex flex-wrap items-center gap-3">
+                    <div className="min-w-[240px] flex-1">
+                      <DirectMediaUpload
                         value={frame}
+                        compact
+                        acceptKind="image"
+                        previewClassName="h-12 w-16"
                         onChange={(val) => {
                           const next = [...showreel];
                           next[i] = val;
@@ -442,7 +449,7 @@ export function ProjectsEditor() {
                   rows={5}
                   value={{
                     en: sec.body?.en.join("\n\n") ?? "",
-                    cs: sec.body?.cs.join("\n\n") ?? "",
+                    ne: sec.body?.ne.join("\n\n") ?? "",
                   }}
                   onChange={(val) => {
                     const next = [...sections];
@@ -453,7 +460,7 @@ export function ProjectsEditor() {
                           .split(/\n\s*\n/)
                           .map((s) => s.trim())
                           .filter(Boolean),
-                        cs: val.cs
+                        ne: val.ne
                           .split(/\n\s*\n/)
                           .map((s) => s.trim())
                           .filter(Boolean),
@@ -474,8 +481,8 @@ export function ProjectsEditor() {
                         const next = [...sections];
                         const decisions = [...(next[idx].decisions ?? [])];
                         decisions.push({
-                          label: { en: "Decision title", cs: "Název rozhodnutí" },
-                          body: { en: "", cs: "" },
+                          label: { en: "Decision title", ne: "निर्णय शीर्षक" },
+                          body: { en: "", ne: "" },
                         });
                         next[idx] = { ...next[idx], decisions };
                         setEditing({ ...editing, sections: next });
@@ -555,7 +562,7 @@ export function ProjectsEditor() {
                           cta: href.trim()
                             ? {
                                 href,
-                                label: sec.cta?.label ?? { en: "View", cs: "Zobrazit" },
+                                label: sec.cta?.label ?? { en: "View", ne: "हेर्नुहोस्" },
                               }
                             : undefined,
                         };
@@ -580,17 +587,17 @@ export function ProjectsEditor() {
                       }}
                     />
                     <TextInput
-                      placeholder={sec.cta ? "CTA Label CS" : "Enter URL first"}
+                      placeholder={sec.cta ? "CTA Label NE" : "Enter URL first"}
                       disabled={!sec.cta}
-                      value={sec.cta?.label.cs ?? ""}
-                      onChange={(cs) => {
+                      value={sec.cta?.label.ne ?? ""}
+                      onChange={(ne) => {
                         if (!sec.cta) return;
                         const next = [...sections];
                         next[idx] = {
                           ...next[idx],
                           cta: {
                             ...sec.cta,
-                            label: { ...sec.cta.label, cs },
+                            label: { ...sec.cta.label, ne },
                           },
                         };
                         setEditing({ ...editing, sections: next });
@@ -604,8 +611,8 @@ export function ProjectsEditor() {
               onClick={() => {
                 const newSec: ProjectSection = {
                   slot: "overview",
-                  heading: { en: "New Section", cs: "Nová sekce" },
-                  body: { en: [""], cs: [""] },
+                  heading: { en: "New Section", ne: "नयाँ खण्ड" },
+                  body: { en: [""], ne: [""] },
                 };
                 setEditing({ ...editing, sections: [...sections, newSec] });
               }}
@@ -661,7 +668,7 @@ export function ProjectsEditor() {
                             };
                           } else {
                             next[idx] = {
-                              src: "src" in item ? item.src : "",
+                              src: "src" in item ? (item.src ?? "") : "",
                               alt: "alt" in item ? (item.alt ?? "") : "",
                               aspect: "16/9",
                               span: item.span ?? "full",
@@ -741,28 +748,30 @@ export function ProjectsEditor() {
 
                   {item.type === "comparison" ? (
                     <div className="grid gap-3 md:grid-cols-2">
-                      <div>
-                        <FieldLabel>Before Image URL</FieldLabel>
-                        <TextInput
-                          value={item.before}
-                          onChange={(before) => {
-                            const next = [...gallery];
-                            next[idx] = { ...item, before };
-                            setEditing({ ...editing, gallery: next });
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <FieldLabel>After Image URL</FieldLabel>
-                        <TextInput
-                          value={item.after}
-                          onChange={(after) => {
-                            const next = [...gallery];
-                            next[idx] = { ...item, after };
-                            setEditing({ ...editing, gallery: next });
-                          }}
-                        />
-                      </div>
+                      <DirectMediaUpload
+                        label="Before Image"
+                        value={item.before}
+                        compact
+                        acceptKind="image"
+                        previewClassName="h-16 w-24"
+                        onChange={(before) => {
+                          const next = [...gallery];
+                          next[idx] = { ...item, before };
+                          setEditing({ ...editing, gallery: next });
+                        }}
+                      />
+                      <DirectMediaUpload
+                        label="After Image"
+                        value={item.after}
+                        compact
+                        acceptKind="image"
+                        previewClassName="h-16 w-24"
+                        onChange={(after) => {
+                          const next = [...gallery];
+                          next[idx] = { ...item, after };
+                          setEditing({ ...editing, gallery: next });
+                        }}
+                      />
                       <div>
                         <FieldLabel>Before Label</FieldLabel>
                         <TextInput
@@ -798,72 +807,100 @@ export function ProjectsEditor() {
                       </div>
                     </div>
                   ) : item.type === "ambient" ? (
-                    <div>
-                      <FieldLabel>Alt / Label</FieldLabel>
-                      <TextInput
-                        value={item.alt ?? ""}
-                        onChange={(alt) => {
+                    <div className="space-y-3">
+                      <DirectMediaUpload
+                        label="Ambient Mockup Image"
+                        value={item.src ?? "/images/veevoy/Hanging Vertical Banner Mockup.png"}
+                        compact
+                        acceptKind="image"
+                        previewClassName="h-16 w-24"
+                        onChange={(src) => {
                           const next = [...gallery];
-                          next[idx] = { ...item, alt };
+                          next[idx] = { ...item, src };
                           setEditing({ ...editing, gallery: next });
                         }}
                       />
-                    </div>
-                  ) : item.type === "video" ? (
-                    <div className="grid gap-3 md:grid-cols-3">
-                      <div>
-                        <FieldLabel>Video URL / Path</FieldLabel>
-                        <TextInput
-                          value={item.src}
-                          onChange={(src) => {
-                            const next = [...gallery];
-                            next[idx] = { ...item, src };
-                            setEditing({ ...editing, gallery: next });
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <FieldLabel>Browser Bar Label (URL)</FieldLabel>
-                        <TextInput
-                          value={item.url ?? ""}
-                          placeholder="veevoy.com"
-                          onChange={(url) => {
-                            const next = [...gallery];
-                            next[idx] = { ...item, url };
-                            setEditing({ ...editing, gallery: next });
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <FieldLabel>Caption (optional)</FieldLabel>
-                        <TextInput
-                          value={item.caption ?? ""}
-                          onChange={(caption) => {
-                            const next = [...gallery];
-                            next[idx] = { ...item, caption };
-                            setEditing({ ...editing, gallery: next });
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-start gap-3">
-                      <ImagePreviewThumb
-                        src={item.src}
-                        className="h-16 w-24 shrink-0"
-                      />
-                      <div className="grid flex-1 gap-3 md:grid-cols-3">
+                      <div className="grid gap-3 md:grid-cols-2">
                         <div>
-                          <FieldLabel>Image URL</FieldLabel>
+                          <FieldLabel>Alt / Label</FieldLabel>
                           <TextInput
-                            value={item.src}
-                            onChange={(src) => {
+                            value={item.alt ?? ""}
+                            onChange={(alt) => {
                               const next = [...gallery];
-                              next[idx] = { ...item, src };
+                              next[idx] = { ...item, alt };
                               setEditing({ ...editing, gallery: next });
                             }}
                           />
                         </div>
+                        <div>
+                          <FieldLabel>Caption (optional)</FieldLabel>
+                          <TextInput
+                            value={item.caption ?? ""}
+                            onChange={(caption) => {
+                              const next = [...gallery];
+                              next[idx] = { ...item, caption };
+                              setEditing({ ...editing, gallery: next });
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : item.type === "video" ? (
+                    <div className="space-y-3">
+                      <DirectMediaUpload
+                        label="Video Clip (MP4 / WebM)"
+                        value={item.src}
+                        compact
+                        acceptKind="video"
+                        mediaType="video"
+                        previewClassName="h-16 w-28"
+                        onChange={(src) => {
+                          const next = [...gallery];
+                          next[idx] = { ...item, src };
+                          setEditing({ ...editing, gallery: next });
+                        }}
+                      />
+                      <div className="grid gap-3 md:grid-cols-2">
+                        <div>
+                          <FieldLabel>Browser Frame Display Text</FieldLabel>
+                          <TextInput
+                            value={item.url ?? ""}
+                            placeholder="veevoy.com"
+                            onChange={(url) => {
+                              const next = [...gallery];
+                              next[idx] = { ...item, url };
+                              setEditing({ ...editing, gallery: next });
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <FieldLabel>Caption (optional)</FieldLabel>
+                          <TextInput
+                            value={item.caption ?? ""}
+                            onChange={(caption) => {
+                              const next = [...gallery];
+                              next[idx] = { ...item, caption };
+                              setEditing({ ...editing, gallery: next });
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <DirectMediaUpload
+                        label="Gallery Image"
+                        value={item.src}
+                        compact
+                        acceptKind="image"
+                        previewClassName="h-16 w-24"
+                        onChange={(src) => {
+                          const next = [...gallery];
+                          next[idx] = { ...item, src };
+                          setEditing({ ...editing, gallery: next });
+                        }}
+                      />
+                      <div className="grid gap-3 md:grid-cols-2">
                         <div>
                           <FieldLabel>Alt Description</FieldLabel>
                           <TextInput

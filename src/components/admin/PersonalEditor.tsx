@@ -12,6 +12,7 @@ import {
   AdminSectionHeader,
   ConfirmDialog,
   DangerButton,
+  DirectMediaUpload,
   FieldLabel,
   ImagePreviewThumb,
   LocalizedInput,
@@ -76,7 +77,7 @@ export function PersonalEditor() {
   const handleSaveItem = async () => {
     if (!editingItem) return;
     if (!editingItem.src.trim()) {
-      toast("Media URL / Path is required.", "error");
+      toast("Please upload a media file first.", "error");
       return;
     }
     setSavingItem(true);
@@ -135,7 +136,7 @@ export function PersonalEditor() {
           rows={2}
           value={{
             en: configDraft.dictionaries.en.personal.title,
-            cs: configDraft.dictionaries.cs.personal.title,
+            ne: configDraft.dictionaries.ne.personal.title,
           }}
           onChange={(val) =>
             setConfigDraft((p) => ({
@@ -145,9 +146,9 @@ export function PersonalEditor() {
                   ...p.dictionaries.en,
                   personal: { ...p.dictionaries.en.personal, title: val.en },
                 },
-                cs: {
-                  ...p.dictionaries.cs,
-                  personal: { ...p.dictionaries.cs.personal, title: val.cs },
+                ne: {
+                  ...p.dictionaries.ne,
+                  personal: { ...p.dictionaries.ne.personal, title: val.ne },
                 },
               },
             }))
@@ -178,49 +179,43 @@ export function PersonalEditor() {
 
       {currentCategory && (
         <AdminCard title={`${currentCategory.title.en} Category Settings`}>
-          <div className="flex flex-col gap-4 md:flex-row md:items-start">
-            <ImagePreviewThumb
-              src={currentCategory.cover}
-              className="h-24 w-36 shrink-0"
+          <div className="space-y-4">
+            <DirectMediaUpload
+              label="Category Cover Image"
+              value={currentCategory.cover}
+              acceptKind="image"
+              previewClassName="h-24 w-36"
+              onChange={(cover) =>
+                setConfigDraft((p) => {
+                  const next = [...p.personalCategories];
+                  next[catIndex] = { ...next[catIndex], cover };
+                  return { ...p, personalCategories: next };
+                })
+              }
             />
-            <div className="flex-1 space-y-3">
-              <div>
-                <FieldLabel>Category Cover Image URL</FieldLabel>
-                <TextInput
-                  value={currentCategory.cover}
-                  onChange={(cover) =>
-                    setConfigDraft((p) => {
-                      const next = [...p.personalCategories];
-                      next[catIndex] = { ...next[catIndex], cover };
-                      return { ...p, personalCategories: next };
-                    })
-                  }
-                />
-              </div>
-              <LocalizedInput
-                label="Category Title"
-                value={currentCategory.title}
-                onChange={(title) =>
-                  setConfigDraft((p) => {
-                    const next = [...p.personalCategories];
-                    next[catIndex] = { ...next[catIndex], title };
-                    return { ...p, personalCategories: next };
-                  })
-                }
-              />
-              <LocalizedTextArea
-                label="Category Intro"
-                rows={2}
-                value={currentCategory.intro ?? { en: "", cs: "" }}
-                onChange={(intro) =>
-                  setConfigDraft((p) => {
-                    const next = [...p.personalCategories];
-                    next[catIndex] = { ...next[catIndex], intro };
-                    return { ...p, personalCategories: next };
-                  })
-                }
-              />
-            </div>
+            <LocalizedInput
+              label="Category Title"
+              value={currentCategory.title}
+              onChange={(title) =>
+                setConfigDraft((p) => {
+                  const next = [...p.personalCategories];
+                  next[catIndex] = { ...next[catIndex], title };
+                  return { ...p, personalCategories: next };
+                })
+              }
+            />
+            <LocalizedTextArea
+              label="Category Intro"
+              rows={2}
+              value={currentCategory.intro ?? { en: "", ne: "" }}
+              onChange={(intro) =>
+                setConfigDraft((p) => {
+                  const next = [...p.personalCategories];
+                  next[catIndex] = { ...next[catIndex], intro };
+                  return { ...p, personalCategories: next };
+                })
+              }
+            />
           </div>
         </AdminCard>
       )}
@@ -228,51 +223,56 @@ export function PersonalEditor() {
       {editingItem && (
         <AdminCard title="Edit Gallery Item">
           <div className="space-y-4">
-            <div className="flex flex-col gap-4 md:flex-row">
-              <ImagePreviewThumb
-                src={editingItem.src}
-                className="h-28 w-36 shrink-0"
-              />
-              <div className="grid flex-1 gap-3 md:grid-cols-2">
-                <div className="md:col-span-2">
-                  <FieldLabel>Media URL / Path</FieldLabel>
-                  <TextInput
-                    value={editingItem.src}
-                    onChange={(src) => setEditingItem({ ...editingItem, src })}
-                  />
-                </div>
-                <div>
-                  <FieldLabel>Alt Description</FieldLabel>
-                  <TextInput
-                    value={editingItem.alt ?? ""}
-                    onChange={(alt) => setEditingItem({ ...editingItem, alt })}
-                  />
-                </div>
-                <div>
-                  <FieldLabel>Caption (optional)</FieldLabel>
-                  <TextInput
-                    value={editingItem.caption ?? ""}
-                    onChange={(caption) =>
-                      setEditingItem({ ...editingItem, caption })
-                    }
-                  />
-                </div>
-                <div>
-                  <FieldLabel>Media Type</FieldLabel>
-                  <select
-                    value={editingItem.type}
-                    onChange={(e) =>
-                      setEditingItem({
-                        ...editingItem,
-                        type: e.target.value as "image" | "video",
-                      })
-                    }
-                    className="mt-1.5 w-full border border-[var(--color-border)] bg-[#16191d] px-3 py-2 text-[14px]"
-                  >
-                    <option value="image">Image</option>
-                    <option value="video">Video</option>
-                  </select>
-                </div>
+            <DirectMediaUpload
+              label="Media File (Image or Short Video)"
+              value={editingItem.src}
+              acceptKind="any"
+              mediaType={editingItem.type}
+              previewClassName="h-28 w-36"
+              onChange={(src) => setEditingItem({ ...editingItem, src })}
+              onUploaded={(res) =>
+                setEditingItem({
+                  ...editingItem,
+                  src: res.ref,
+                  type: res.type,
+                  width: res.width ?? editingItem.width,
+                  height: res.height ?? editingItem.height,
+                })
+              }
+            />
+            <div className="grid gap-3 md:grid-cols-2">
+              <div>
+                <FieldLabel>Alt Description</FieldLabel>
+                <TextInput
+                  value={editingItem.alt ?? ""}
+                  onChange={(alt) => setEditingItem({ ...editingItem, alt })}
+                />
+              </div>
+              <div>
+                <FieldLabel>Caption (optional)</FieldLabel>
+                <TextInput
+                  value={editingItem.caption ?? ""}
+                  onChange={(caption) =>
+                    setEditingItem({ ...editingItem, caption })
+                  }
+                />
+              </div>
+              <div>
+                <FieldLabel>Media Type</FieldLabel>
+                <select
+                  value={editingItem.type}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      type: e.target.value as "image" | "video",
+                    })
+                  }
+                  className="mt-1.5 w-full border border-[var(--color-border)] bg-[#16191d] px-3 py-2 text-[14px]"
+                >
+                  <option value="image">Image</option>
+                  <option value="video">Video</option>
+                </select>
+              </div>
                 <div>
                   <FieldLabel>Sort Order</FieldLabel>
                   <TextInput
@@ -337,7 +337,6 @@ export function PersonalEditor() {
                     </select>
                   </div>
                 )}
-              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -390,6 +389,7 @@ export function PersonalEditor() {
               <ImagePreviewThumb
                 src={item.src}
                 alt={item.alt}
+                mediaType={item.type}
                 className="h-20 w-20 shrink-0"
               />
               <div className="min-w-0 flex-1">

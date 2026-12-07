@@ -6,10 +6,10 @@ import {
   AdminCard,
   AdminSectionHeader,
   DangerButton,
-  FieldLabel,
-  ImagePreviewThumb,
+  DirectMediaUpload,
   LocalizedInput,
   LocalizedTextArea,
+  MultiMediaUploadButton,
   PrimaryButton,
   SecondaryButton,
   TextInput,
@@ -43,13 +43,13 @@ export function AboutEditor() {
   };
 
   const enAbout = draft.dictionaries.en.about;
-  const csAbout = draft.dictionaries.cs.about;
+  const neAbout = draft.dictionaries.ne.about;
 
   return (
     <div className="space-y-6">
       <AdminSectionHeader
         title="About Page Editor"
-        description="Manage bilingual story sections, hero photo, 4-photo grid, skills, tools, and album covers."
+        description="Manage bilingual story sections (EN / NE), hero photo, 4-photo grid, skills, tools, and album covers."
         actions={
           <>
             <SecondaryButton onClick={() => setDraft(structuredClone(siteConfig))}>
@@ -64,55 +64,47 @@ export function AboutEditor() {
 
       <AdminCard title="Intro Headline, Paragraphs & Main Image">
         <div className="space-y-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-start">
-            <ImagePreviewThumb
-              src={draft.about.introImage}
-              className="h-24 w-40 shrink-0"
-            />
-            <div className="flex-1 space-y-3">
-              <div>
-                <FieldLabel>Intro Image Path / URL</FieldLabel>
-                <TextInput
-                  value={draft.about.introImage}
-                  onChange={(introImage) =>
-                    setDraft((p) => ({
-                      ...p,
-                      about: { ...p.about, introImage },
-                    }))
-                  }
-                />
-              </div>
-              <LocalizedInput
-                label="Intro Image Alt Text"
-                value={{ en: enAbout.intro.imageAlt, cs: csAbout.intro.imageAlt }}
-                onChange={(val) =>
-                  setDraft((p) => ({
-                    ...p,
-                    dictionaries: {
-                      en: {
-                        ...p.dictionaries.en,
-                        about: {
-                          ...p.dictionaries.en.about,
-                          intro: { ...p.dictionaries.en.about.intro, imageAlt: val.en },
-                        },
-                      },
-                      cs: {
-                        ...p.dictionaries.cs,
-                        about: {
-                          ...p.dictionaries.cs.about,
-                          intro: { ...p.dictionaries.cs.about.intro, imageAlt: val.cs },
-                        },
-                      },
+          <DirectMediaUpload
+            label="Intro Image"
+            value={draft.about.introImage}
+            acceptKind="image"
+            previewClassName="h-24 w-40"
+            onChange={(introImage) =>
+              setDraft((p) => ({
+                ...p,
+                about: { ...p.about, introImage },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Intro Image Alt Text"
+            value={{ en: enAbout.intro.imageAlt, ne: neAbout.intro.imageAlt }}
+            onChange={(val) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    about: {
+                      ...p.dictionaries.en.about,
+                      intro: { ...p.dictionaries.en.about.intro, imageAlt: val.en },
                     },
-                  }))
-                }
-              />
-            </div>
-          </div>
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    about: {
+                      ...p.dictionaries.ne.about,
+                      intro: { ...p.dictionaries.ne.about.intro, imageAlt: val.ne },
+                    },
+                  },
+                },
+              }))
+            }
+          />
 
           <LocalizedInput
             label="Intro Heading"
-            value={{ en: enAbout.intro.heading, cs: csAbout.intro.heading }}
+            value={{ en: enAbout.intro.heading, ne: neAbout.intro.heading }}
             onChange={(val) =>
               setDraft((p) => ({
                 ...p,
@@ -124,11 +116,11 @@ export function AboutEditor() {
                       intro: { ...p.dictionaries.en.about.intro, heading: val.en },
                     },
                   },
-                  cs: {
-                    ...p.dictionaries.cs,
+                  ne: {
+                    ...p.dictionaries.ne,
                     about: {
-                      ...p.dictionaries.cs.about,
-                      intro: { ...p.dictionaries.cs.about.intro, heading: val.cs },
+                      ...p.dictionaries.ne.about,
+                      intro: { ...p.dictionaries.ne.about.intro, heading: val.ne },
                     },
                   },
                 },
@@ -141,7 +133,7 @@ export function AboutEditor() {
             rows={5}
             value={{
               en: enAbout.intro.paragraphs.join("\n\n"),
-              cs: csAbout.intro.paragraphs.join("\n\n"),
+              ne: neAbout.intro.paragraphs.join("\n\n"),
             }}
             onChange={(val) =>
               setDraft((p) => ({
@@ -160,13 +152,13 @@ export function AboutEditor() {
                       },
                     },
                   },
-                  cs: {
-                    ...p.dictionaries.cs,
+                  ne: {
+                    ...p.dictionaries.ne,
                     about: {
-                      ...p.dictionaries.cs.about,
+                      ...p.dictionaries.ne.about,
                       intro: {
-                        ...p.dictionaries.cs.about.intro,
-                        paragraphs: val.cs
+                        ...p.dictionaries.ne.about.intro,
+                        paragraphs: val.ne
                           .split(/\n\s*\n/)
                           .map((s) => s.trim())
                           .filter(Boolean),
@@ -183,7 +175,7 @@ export function AboutEditor() {
       <AdminCard title={`Story Sections (${enAbout.sections.length})`}>
         <div className="space-y-4">
           {enAbout.sections.map((enSec, idx) => {
-            const csSec = csAbout.sections[idx] ?? { heading: "", paragraphs: [] };
+            const neSec = neAbout.sections[idx] ?? { heading: "", paragraphs: [] };
             return (
               <div
                 key={idx}
@@ -207,11 +199,11 @@ export function AboutEditor() {
                               ),
                             },
                           },
-                          cs: {
-                            ...p.dictionaries.cs,
+                          ne: {
+                            ...p.dictionaries.ne,
                             about: {
-                              ...p.dictionaries.cs.about,
-                              sections: p.dictionaries.cs.about.sections.filter(
+                              ...p.dictionaries.ne.about,
+                              sections: p.dictionaries.ne.about.sections.filter(
                                 (_, i) => i !== idx
                               ),
                             },
@@ -226,15 +218,15 @@ export function AboutEditor() {
 
                 <LocalizedInput
                   label="Section Heading"
-                  value={{ en: enSec.heading, cs: csSec.heading }}
+                  value={{ en: enSec.heading, ne: neSec.heading }}
                   onChange={(val) =>
                     setDraft((p) => {
                       const enSecs = [...p.dictionaries.en.about.sections];
-                      const csSecs = [...p.dictionaries.cs.about.sections];
+                      const neSecs = [...p.dictionaries.ne.about.sections];
                       enSecs[idx] = { ...enSecs[idx], heading: val.en };
-                      csSecs[idx] = {
-                        ...(csSecs[idx] ?? { heading: "", paragraphs: [] }),
-                        heading: val.cs,
+                      neSecs[idx] = {
+                        ...(neSecs[idx] ?? { heading: "", paragraphs: [] }),
+                        heading: val.ne,
                       };
                       return {
                         ...p,
@@ -243,9 +235,9 @@ export function AboutEditor() {
                             ...p.dictionaries.en,
                             about: { ...p.dictionaries.en.about, sections: enSecs },
                           },
-                          cs: {
-                            ...p.dictionaries.cs,
-                            about: { ...p.dictionaries.cs.about, sections: csSecs },
+                          ne: {
+                            ...p.dictionaries.ne,
+                            about: { ...p.dictionaries.ne.about, sections: neSecs },
                           },
                         },
                       };
@@ -258,12 +250,12 @@ export function AboutEditor() {
                   rows={6}
                   value={{
                     en: enSec.paragraphs.join("\n\n"),
-                    cs: csSec.paragraphs.join("\n\n"),
+                    ne: neSec.paragraphs.join("\n\n"),
                   }}
                   onChange={(val) =>
                     setDraft((p) => {
                       const enSecs = [...p.dictionaries.en.about.sections];
-                      const csSecs = [...p.dictionaries.cs.about.sections];
+                      const neSecs = [...p.dictionaries.ne.about.sections];
                       enSecs[idx] = {
                         ...enSecs[idx],
                         paragraphs: val.en
@@ -271,9 +263,9 @@ export function AboutEditor() {
                           .map((s) => s.trim())
                           .filter(Boolean),
                       };
-                      csSecs[idx] = {
-                        ...(csSecs[idx] ?? { heading: "", paragraphs: [] }),
-                        paragraphs: val.cs
+                      neSecs[idx] = {
+                        ...(neSecs[idx] ?? { heading: "", paragraphs: [] }),
+                        paragraphs: val.ne
                           .split(/\n\s*\n/)
                           .map((s) => s.trim())
                           .filter(Boolean),
@@ -285,9 +277,9 @@ export function AboutEditor() {
                             ...p.dictionaries.en,
                             about: { ...p.dictionaries.en.about, sections: enSecs },
                           },
-                          cs: {
-                            ...p.dictionaries.cs,
-                            about: { ...p.dictionaries.cs.about, sections: csSecs },
+                          ne: {
+                            ...p.dictionaries.ne,
+                            about: { ...p.dictionaries.ne.about, sections: neSecs },
                           },
                         },
                       };
@@ -295,65 +287,66 @@ export function AboutEditor() {
                   }
                 />
 
-                <div className="grid gap-3 md:grid-cols-2">
-                  <div>
-                    <FieldLabel>Optional Inline Photo URL</FieldLabel>
-                    <TextInput
-                      value={enSec.image?.src ?? ""}
-                      placeholder="/images/about/working.jpeg"
-                      onChange={(src) =>
-                        setDraft((p) => {
-                          const enSecs = [...p.dictionaries.en.about.sections];
-                          const csSecs = [...p.dictionaries.cs.about.sections];
-                          enSecs[idx] = {
-                            ...enSecs[idx],
-                            image: src.trim()
-                              ? { src, alt: enSecs[idx].image?.alt ?? "" }
-                              : undefined,
-                          };
-                          csSecs[idx] = {
-                            ...csSecs[idx],
-                            image: src.trim()
-                              ? { src, alt: csSecs[idx]?.image?.alt ?? "" }
-                              : undefined,
-                          };
-                          return {
-                            ...p,
-                            dictionaries: {
-                              en: {
-                                ...p.dictionaries.en,
-                                about: { ...p.dictionaries.en.about, sections: enSecs },
-                              },
-                              cs: {
-                                ...p.dictionaries.cs,
-                                about: { ...p.dictionaries.cs.about, sections: csSecs },
-                              },
+                <div className="space-y-3">
+                  <DirectMediaUpload
+                    label="Optional Inline Photo"
+                    value={enSec.image?.src ?? ""}
+                    compact
+                    allowClear
+                    acceptKind="image"
+                    previewClassName="h-20 w-28"
+                    onChange={(src) =>
+                      setDraft((p) => {
+                        const enSecs = [...p.dictionaries.en.about.sections];
+                        const neSecs = [...p.dictionaries.ne.about.sections];
+                        enSecs[idx] = {
+                          ...enSecs[idx],
+                          image: src.trim()
+                            ? { src, alt: enSecs[idx].image?.alt ?? "" }
+                            : undefined,
+                        };
+                        neSecs[idx] = {
+                          ...neSecs[idx],
+                          image: src.trim()
+                            ? { src, alt: neSecs[idx]?.image?.alt ?? "" }
+                            : undefined,
+                        };
+                        return {
+                          ...p,
+                          dictionaries: {
+                            en: {
+                              ...p.dictionaries.en,
+                              about: { ...p.dictionaries.en.about, sections: enSecs },
                             },
-                          };
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
+                            ne: {
+                              ...p.dictionaries.ne,
+                              about: { ...p.dictionaries.ne.about, sections: neSecs },
+                            },
+                          },
+                        };
+                      })
+                    }
+                  />
+                  {enSec.image?.src && (
                     <LocalizedInput
                       label="Photo Alt"
                       value={{
                         en: enSec.image?.alt ?? "",
-                        cs: csSec.image?.alt ?? "",
+                        ne: neSec.image?.alt ?? "",
                       }}
                       onChange={(val) =>
                         setDraft((p) => {
                           const enSecs = [...p.dictionaries.en.about.sections];
-                          const csSecs = [...p.dictionaries.cs.about.sections];
+                          const neSecs = [...p.dictionaries.ne.about.sections];
                           const src = enSecs[idx]?.image?.src;
                           if (src) {
                             enSecs[idx] = {
                               ...enSecs[idx],
                               image: { src, alt: val.en },
                             };
-                            csSecs[idx] = {
-                              ...(csSecs[idx] ?? { heading: "", paragraphs: [] }),
-                              image: { src, alt: val.cs },
+                            neSecs[idx] = {
+                              ...(neSecs[idx] ?? { heading: "", paragraphs: [] }),
+                              image: { src, alt: val.ne },
                             };
                           }
                           return {
@@ -363,16 +356,16 @@ export function AboutEditor() {
                                 ...p.dictionaries.en,
                                 about: { ...p.dictionaries.en.about, sections: enSecs },
                               },
-                              cs: {
-                                ...p.dictionaries.cs,
-                                about: { ...p.dictionaries.cs.about, sections: csSecs },
+                              ne: {
+                                ...p.dictionaries.ne,
+                                about: { ...p.dictionaries.ne.about, sections: neSecs },
                               },
                             },
                           };
                         })
                       }
                     />
-                  </div>
+                  )}
                 </div>
               </div>
             );
@@ -392,13 +385,13 @@ export function AboutEditor() {
                       ],
                     },
                   },
-                  cs: {
-                    ...p.dictionaries.cs,
+                  ne: {
+                    ...p.dictionaries.ne,
                     about: {
-                      ...p.dictionaries.cs.about,
+                      ...p.dictionaries.ne.about,
                       sections: [
-                        ...p.dictionaries.cs.about.sections,
-                        { heading: "Nová sekce", paragraphs: [""] },
+                        ...p.dictionaries.ne.about.sections,
+                        { heading: "नयाँ खण्ड", paragraphs: [""] },
                       ],
                     },
                   },
@@ -414,63 +407,69 @@ export function AboutEditor() {
       <AdminCard title="4-Photo Grid">
         <div className="space-y-3">
           {draft.about.photos.map((photo, idx) => (
-            <div key={idx} className="flex flex-col gap-3 md:flex-row md:items-center">
-              <ImagePreviewThumb src={photo.src} className="h-16 w-16 shrink-0" />
-              <div className="grid flex-1 gap-3 md:grid-cols-2">
-                <TextInput
-                  value={photo.src}
-                  placeholder="/images/about/..."
-                  onChange={(src) =>
-                    setDraft((p) => {
-                      const photos = [...p.about.photos];
-                      photos[idx] = { ...photos[idx], src };
-                      return { ...p, about: { ...p.about, photos } };
-                    })
+            <div
+              key={idx}
+              className="space-y-2 border border-[var(--color-border)] p-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-[260px] flex-1">
+                  <DirectMediaUpload
+                    value={photo.src}
+                    compact
+                    acceptKind="image"
+                    previewClassName="h-16 w-16"
+                    onChange={(src) =>
+                      setDraft((p) => {
+                        const photos = [...p.about.photos];
+                        photos[idx] = { ...photos[idx], src };
+                        return { ...p, about: { ...p.about, photos } };
+                      })
+                    }
+                  />
+                </div>
+                <DangerButton
+                  onClick={() =>
+                    setDraft((p) => ({
+                      ...p,
+                      about: {
+                        ...p.about,
+                        photos: p.about.photos.filter((_, i) => i !== idx),
+                      },
+                    }))
                   }
-                />
-                <TextInput
-                  value={photo.alt}
-                  placeholder="Alt description"
-                  onChange={(alt) =>
-                    setDraft((p) => {
-                      const photos = [...p.about.photos];
-                      photos[idx] = { ...photos[idx], alt };
-                      return { ...p, about: { ...p.about, photos } };
-                    })
-                  }
-                />
+                >
+                  Remove
+                </DangerButton>
               </div>
-              <DangerButton
-                onClick={() =>
-                  setDraft((p) => ({
-                    ...p,
-                    about: {
-                      ...p.about,
-                      photos: p.about.photos.filter((_, i) => i !== idx),
-                    },
-                  }))
+              <TextInput
+                value={photo.alt}
+                placeholder="Alt description"
+                onChange={(alt) =>
+                  setDraft((p) => {
+                    const photos = [...p.about.photos];
+                    photos[idx] = { ...photos[idx], alt };
+                    return { ...p, about: { ...p.about, photos } };
+                  })
                 }
-              >
-                Remove
-              </DangerButton>
+              />
             </div>
           ))}
-          <SecondaryButton
-            onClick={() =>
+          <MultiMediaUploadButton
+            label="+ Upload Photo(s)"
+            acceptKind="image"
+            onUploadedMany={(results) =>
               setDraft((p) => ({
                 ...p,
                 about: {
                   ...p.about,
                   photos: [
                     ...p.about.photos,
-                    { src: "/images/about/personal-1.jpeg", alt: "Photo" },
+                    ...results.map((r) => ({ src: r.ref, alt: r.fileName })),
                   ],
                 },
               }))
             }
-          >
-            + Add Photo
-          </SecondaryButton>
+          />
         </div>
       </AdminCard>
 
@@ -519,11 +518,13 @@ export function AboutEditor() {
       <AdminCard title="Albums on Repeat">
         <div className="space-y-3">
           {draft.about.albums.map((src, idx) => (
-            <div key={idx} className="flex items-center gap-3">
-              <ImagePreviewThumb src={src} className="h-14 w-14 shrink-0" />
-              <div className="flex-1">
-                <TextInput
+            <div key={idx} className="flex flex-wrap items-center gap-3">
+              <div className="min-w-[260px] flex-1">
+                <DirectMediaUpload
                   value={src}
+                  compact
+                  acceptKind="image"
+                  previewClassName="h-14 w-14"
                   onChange={(val) =>
                     setDraft((p) => {
                       const albums = [...p.about.albums];
@@ -548,19 +549,19 @@ export function AboutEditor() {
               </DangerButton>
             </div>
           ))}
-          <SecondaryButton
-            onClick={() =>
+          <MultiMediaUploadButton
+            label="+ Upload Album Cover(s)"
+            acceptKind="image"
+            onUploadedMany={(results) =>
               setDraft((p) => ({
                 ...p,
                 about: {
                   ...p.about,
-                  albums: [...p.about.albums, "/images/albums/album-1.jpg"],
+                  albums: [...p.about.albums, ...results.map((r) => r.ref)],
                 },
               }))
             }
-          >
-            + Add Album Cover
-          </SecondaryButton>
+          />
         </div>
       </AdminCard>
     </div>

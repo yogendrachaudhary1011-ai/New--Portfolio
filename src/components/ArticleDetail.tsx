@@ -69,7 +69,7 @@ function getMoreArticles(
 }
 
 export function ArticleDetail({ article }: { article: Article }) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const { articles } = usePortfolioData();
   const moreArticles = getMoreArticles(articles, article.slug);
   const hasBody = Boolean(article.body);
@@ -266,7 +266,7 @@ export function ArticleDetail({ article }: { article: Article }) {
           <div className="mx-auto max-w-[89.5rem]">
             <Reveal>
               <h2 className="font-serif font-light leading-[1.05] tracking-[-0.03em] text-[clamp(32px,4.5vw,56px)]">
-                More articles
+                {t.articles.moreArticles}
               </h2>
             </Reveal>
             <div className="mt-12 grid gap-y-12 md:grid-cols-3 md:gap-x-8">

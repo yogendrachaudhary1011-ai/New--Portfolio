@@ -1,8 +1,8 @@
-export type Locale = "en" | "cs";
+export type Locale = "en" | "ne";
 
 export interface Localized<T = string> {
   en: T;
-  cs: T;
+  ne: T;
 }
 
 export type MaybeLocalized<T = string> = T | Localized<T>;
@@ -46,6 +46,7 @@ export interface ComparisonGalleryItem {
 
 export interface AmbientSceneGalleryItem {
   type: "ambient";
+  src?: string;
   alt?: string;
   caption?: string;
   aspect?: AspectRatio;
@@ -182,6 +183,10 @@ export interface SiteMetaConfig {
     about: boolean;
     contact: boolean;
   };
+  languagesEnabled: {
+    en: boolean;
+    ne: boolean;
+  };
 }
 
 export interface ServiceItem {
@@ -235,6 +240,15 @@ export interface PortfolioDictionary {
     enter: string;
     pieces: string;
     back: string;
+    empty: string;
+    filters: {
+      all: string;
+      sport: string;
+      people: string;
+      nature: string;
+      product: string;
+      other: string;
+    };
   };
   hero: {
     beforePlace: string;
@@ -261,6 +275,21 @@ export interface PortfolioDictionary {
     pageHeading: string;
     pageIntro: string;
     moreProjects: string;
+    viewProject: string;
+    comingSoon: string;
+    metaLabels: {
+      scope: string;
+      role: string;
+      client: string;
+      year: string;
+    };
+    comparisonDefaults: {
+      before: string;
+      after: string;
+    };
+  };
+  articles: {
+    moreArticles: string;
   };
   about: {
     intro: {
@@ -284,6 +313,8 @@ export interface PortfolioDictionary {
     thingsWorthSharing: string;
     scrollLeft: string;
     scrollRight: string;
+    playSlideshow: string;
+    pauseSlideshow: string;
     services: {
       heading: string;
       ctaLine: string;
@@ -326,6 +357,35 @@ export interface PortfolioDictionary {
       networkError: string;
     };
   };
+  privacy: {
+    eyebrow: string;
+    title: string;
+    lastUpdated: string;
+    intro: string;
+    dataControllerHeading: string;
+    dataControllerPrefix: string;
+    dataControllerSuffix: string;
+    dataProcessedHeading: string;
+    contactFormSubheading: string;
+    contactFormPara1BeforeLink: string;
+    contactFormPara1Mid: string;
+    contactFormPara1AfterEmail: string;
+    contactFormLawfulBasis: string;
+    cookiesSubheading: string;
+    cookiesBody: string;
+    retentionHeading: string;
+    retentionBody: string;
+    rightsHeading: string;
+    rightsIntro: string;
+    rightsItems: string[];
+    rightsComplaintPrefix: string;
+    rightsComplaintAuthority: string;
+    rightsComplaintUrl: string;
+    rightsContactPrefix: string;
+    rightsContactSuffix: string;
+    changesHeading: string;
+    changesBody: string;
+  };
 }
 
 export interface SiteConfigData {
@@ -338,7 +398,7 @@ export interface SiteConfigData {
   personalCategories: PersonalCategoryData[];
   dictionaries: {
     en: PortfolioDictionary;
-    cs: PortfolioDictionary;
+    ne: PortfolioDictionary;
   };
   updatedBy?: string;
   updatedAt?: unknown;
@@ -366,4 +426,17 @@ export interface AdminUserDoc {
   role: "admin";
   addedBy?: string;
   createdAt?: unknown;
+}
+
+export interface MediaAssetDoc {
+  id: string;
+  dataUrl: string;
+  mimeType: string;
+  fileName: string;
+  byteSize: number;
+  width?: number;
+  height?: number;
+  uploadedBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
 }

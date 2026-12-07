@@ -7,6 +7,7 @@
 4. **Path & Slug Integrity**: All document IDs (`adminId`, `configId`, `projectId`, `articleId`, `itemId`, `messageId`) must match `^[a-zA-Z0-9_-]+$` and `<= 128` chars. `projects/{projectId}` and `articles/{articleId}` require `slug == docId`.
 5. **Temporal Integrity & Immutability**: `createdAt` must equal `request.time` on `create` and must remain unchanged (`incoming().createdAt == existing().createdAt`) on `update`; `updatedAt` must always equal `request.time`.
 6. **Public Visibility Enforcement on Read & List**: Hidden `projects`, `articles`, and `personalItems` (`hidden == true`) cannot be read or listed by non-admins (`allow get, list: if existing().hidden != true || isAdmin()`).
+7. **Media Asset Upload & Retrieval Hygiene**: `/mediaAssets/{assetId}` allows single-document `get` by `assetId` for public rendering, restricts `list`, `create`, `update`, and `delete` strictly to `isAdmin()`, bounds `dataUrl` & `byteSize <= 950000`, restricts `dataUrl` prefixes to `data:image/` or `data:video/`, and binds `uploadedBy == request.auth.uid`.
 
 ## 2. "Dirty Dozen" Attack Payloads (All Must Return `PERMISSION_DENIED`)
 1. **Unverified Admin Email Spoof**: Signed-in user with `email: "yogendrachaudhary1011@gmail.com"` and `email_verified: false` attempts `update` on `/siteConfig/main`.

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { LOCALES } from "../data/locales";
 import type { Locale } from "../data/types";
 import {
   LocaleLink,
@@ -14,7 +13,7 @@ import { cn } from "../utils/cn";
 
 const LOCALE_LABELS: Record<Locale, string> = {
   en: "EN",
-  cs: "CS",
+  ne: "NE",
 };
 
 const NAV_ITEMS = ["work", "personal", "about"] as const;
@@ -44,7 +43,7 @@ function LanguageSelector({
   buttonClassName?: string;
   onSelectLocale?: () => void;
 }) {
-  const { locale, setLocale } = useLocale();
+  const { locale, enabledLocales, setLocale } = useLocale();
   const pathname = usePathname();
   const { navigate } = useRouter();
   const [open, setOpen] = useState(false);
@@ -67,6 +66,10 @@ function LanguageSelector({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+
+  if (enabledLocales.length <= 1) {
+    return null;
+  }
 
   return (
     <div ref={containerRef} className={cn("relative", className)}>
@@ -105,7 +108,7 @@ function LanguageSelector({
           aria-label="Language"
           className="absolute right-0 top-full z-50 mt-2 min-w-full overflow-hidden rounded-2xl border border-white/20 bg-[var(--color-bg)] py-1 text-[12px] uppercase tracking-[0.08em]"
         >
-          {LOCALES.map((loc) => (
+          {enabledLocales.map((loc) => (
             <li key={loc}>
               <button
                 type="button"

@@ -8,7 +8,6 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { CASE_STUDY_COMING_LABEL } from "../data/projects";
 import type { Article, Project } from "../data/types";
 import { LocaleLink, useLocale } from "../context/LocaleContext";
 import { usePortfolioData } from "../context/PortfolioDataContext";
@@ -141,10 +140,14 @@ function SlideshowControl({
   progress,
   paused,
   onTogglePause,
+  playLabel,
+  pauseLabel,
 }: {
   progress: MotionValue<number>;
   paused: boolean;
   onTogglePause: () => void;
+  playLabel: string;
+  pauseLabel: string;
 }) {
   return (
     <div className="pointer-events-none absolute bottom-4 right-4 md:bottom-6 md:right-6">
@@ -177,7 +180,7 @@ function SlideshowControl({
         </svg>
         <button
           type="button"
-          aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+          aria-label={paused ? playLabel : pauseLabel}
           data-no-transition="true"
           data-cursor="pointer"
           onClick={(e) => {
@@ -216,6 +219,7 @@ function SlideshowControl({
 }
 
 export function FeaturedWork() {
+  const { t } = useLocale();
   const { siteConfig } = usePortfolioData();
   const slides = siteConfig.featuredSlides;
   const [activeSlide, setActiveSlide] = useState(0);
@@ -275,6 +279,8 @@ export function FeaturedWork() {
                 progress={progress}
                 paused={paused}
                 onTogglePause={() => setPaused((prev) => !prev)}
+                playLabel={t.home.playSlideshow}
+                pauseLabel={t.home.pauseSlideshow}
               />
             </figure>
           </LocaleLink>
@@ -302,7 +308,7 @@ function ProjectCardLink({
 }
 
 function ProjectTile({ project }: { project: Project }) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const titleText = pickLocalized(project.title, locale);
 
   return (
@@ -325,7 +331,7 @@ function ProjectTile({ project }: { project: Project }) {
                 )}
                 <div className="flex h-[100px] w-[100px] items-center justify-center rounded-full bg-white/15 backdrop-blur">
                   <span className="text-[11px] uppercase tracking-[0.08em] text-white">
-                    view project
+                    {t.work.viewProject}
                   </span>
                 </div>
               </div>
@@ -363,7 +369,7 @@ function ProjectTile({ project }: { project: Project }) {
                 {titleText}
                 {project.caseStudyComing && (
                   <span className="ml-2.5 bg-[linear-gradient(90deg,#EBE1B0_-86.53%,#AEA8FE_100%)] bg-clip-text text-transparent">
-                    {pickLocalized(CASE_STUDY_COMING_LABEL, locale)}
+                    {t.work.comingSoon}
                   </span>
                 )}
               </span>
