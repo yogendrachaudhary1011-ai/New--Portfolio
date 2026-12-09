@@ -74,7 +74,18 @@ export function AdminDashboard() {
     try {
       await signInWithGoogle();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Google sign-in failed.";
+      const code =
+        err && typeof err === "object" && "code" in err
+          ? String((err as { code?: unknown }).code)
+          : "";
+      let msg = err instanceof Error ? err.message : "Google sign-in failed.";
+      if (code === "auth/unauthorized-domain") {
+        const host =
+          typeof window !== "undefined" ? window.location.hostname : "this domain";
+        msg = `Domain "${host}" is not authorized in Firebase Authentication. Add "${host}" under Firebase Console -> Authentication -> Settings -> Authorized domains.`;
+      } else if (code === "auth/popup-blocked") {
+        msg = "Sign-in popup was blocked by your browser. Allow popups for this site and try again.";
+      }
       setAuthError(msg);
       toast(msg, "error");
     } finally {

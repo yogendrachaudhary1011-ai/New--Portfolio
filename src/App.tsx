@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   LocaleProvider,
   stripLocalePrefix,
@@ -9,7 +10,6 @@ import {
 import { RouterProvider, usePathname } from "./context/RouterContext";
 import { ToastProvider } from "./context/ToastContext";
 import { AboutView } from "./components/AboutView";
-import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { ArticleDetail } from "./components/ArticleDetail";
 import { ContactForm } from "./components/ContactForm";
 import { CustomCursor } from "./components/CustomCursor";
@@ -32,6 +32,12 @@ import { SceneBackground } from "./components/SceneBackground";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { ProjectDetail, WorkView } from "./components/WorkView";
 
+const AdminDashboard = lazy(() =>
+  import("./components/admin/AdminDashboard").then((m) => ({
+    default: m.AdminDashboard,
+  }))
+);
+
 function AppShell() {
   const rawPathname = usePathname();
   const route = stripLocalePrefix(rawPathname);
@@ -41,7 +47,15 @@ function AppShell() {
   if (route === "/admin" || route.startsWith("/admin/")) {
     return (
       <div className="relative z-10">
-        <AdminDashboard />
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#121417] text-[14px] text-[var(--color-text-muted)]">
+              Loading Admin Panel…
+            </div>
+          }
+        >
+          <AdminDashboard />
+        </Suspense>
       </div>
     );
   }
