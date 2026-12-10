@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SiteConfigData } from "../../data/types";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { useToast } from "../../context/ToastContext";
+import { areSiteConfigsEquivalent } from "../../utils/adminAuth";
 import {
   AdminCard,
   AdminSectionHeader,
@@ -12,18 +13,27 @@ import {
   PrimaryButton,
   SecondaryButton,
   TextInput,
+  UnsavedBadge,
 } from "./AdminShared";
 
 export function ServicesTestimonialsEditor() {
-  const { siteConfig, saveSiteConfig } = usePortfolioData();
+  const { siteConfig, saveSiteConfig, reportAdminError } = usePortfolioData();
   const { toast } = useToast();
   const [draft, setDraft] = useState<SiteConfigData>(() =>
     structuredClone(siteConfig)
   );
   const [saving, setSaving] = useState(false);
+  const isDirty = useMemo(
+    () => !areSiteConfigsEquivalent(draft, siteConfig),
+    [draft, siteConfig]
+  );
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = isDirty;
 
   useEffect(() => {
-    setDraft(structuredClone(siteConfig));
+    if (!isDirtyRef.current) {
+      setDraft(structuredClone(siteConfig));
+    }
   }, [siteConfig]);
 
   const handleSave = async () => {
@@ -32,10 +42,8 @@ export function ServicesTestimonialsEditor() {
       await saveSiteConfig(draft);
       toast("Services & Testimonials saved to Firestore.", "success");
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save changes.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save changes.");
+      toast(parsed.message, "error");
     } finally {
       setSaving(false);
     }
@@ -48,6 +56,7 @@ export function ServicesTestimonialsEditor() {
         description="Manage bilingual service offerings (01–06), the consultation CTA banner, and client testimonials."
         actions={
           <>
+            <UnsavedBadge visible={isDirty} />
             <SecondaryButton onClick={() => setDraft(structuredClone(siteConfig))}>
               Reset
             </SecondaryButton>

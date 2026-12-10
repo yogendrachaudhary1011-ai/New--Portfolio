@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SiteConfigData } from "../../data/types";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { useToast } from "../../context/ToastContext";
+import { areSiteConfigsEquivalent } from "../../utils/adminAuth";
 import {
   AdminCard,
   AdminSectionHeader,
@@ -14,18 +15,27 @@ import {
   TextArea,
   TextInput,
   ToggleCheckbox,
+  UnsavedBadge,
 } from "./AdminShared";
 
 export function SiteHeroEditor() {
-  const { siteConfig, saveSiteConfig } = usePortfolioData();
+  const { siteConfig, saveSiteConfig, reportAdminError } = usePortfolioData();
   const { toast } = useToast();
   const [draft, setDraft] = useState<SiteConfigData>(() =>
     structuredClone(siteConfig)
   );
   const [saving, setSaving] = useState(false);
+  const isDirty = useMemo(
+    () => !areSiteConfigsEquivalent(draft, siteConfig),
+    [draft, siteConfig]
+  );
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = isDirty;
 
   useEffect(() => {
-    setDraft(structuredClone(siteConfig));
+    if (!isDirtyRef.current) {
+      setDraft(structuredClone(siteConfig));
+    }
   }, [siteConfig]);
 
   const handleSave = async () => {
@@ -34,10 +44,8 @@ export function SiteHeroEditor() {
       await saveSiteConfig(draft);
       toast("Site & Hero settings saved to Firestore.", "success");
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save settings.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save settings.");
+      toast(parsed.message, "error");
     } finally {
       setSaving(false);
     }
@@ -92,6 +100,7 @@ export function SiteHeroEditor() {
         description="Control global identity, navigation availability, social links, hero typography (EN/NE), portrait image, featured slideshow, and footer/CTA copy."
         actions={
           <>
+            <UnsavedBadge visible={isDirty} />
             <SecondaryButton onClick={() => setDraft(structuredClone(siteConfig))}>
               Reset changes
             </SecondaryButton>
@@ -114,11 +123,27 @@ export function SiteHeroEditor() {
             />
           </div>
           <div>
-            <FieldLabel>Default Role</FieldLabel>
+            <FieldLabel>Default Role (Title &amp; Fallback)</FieldLabel>
             <TextInput
               value={draft.siteMeta.role}
               onChange={(role) =>
-                setDraft((p) => ({ ...p, siteMeta: { ...p.siteMeta, role } }))
+                setDraft((p) => {
+                  const shouldSyncEnNav =
+                    p.dictionaries.en.nav.role === p.siteMeta.role;
+                  return {
+                    ...p,
+                    siteMeta: { ...p.siteMeta, role },
+                    dictionaries: shouldSyncEnNav
+                      ? {
+                          ...p.dictionaries,
+                          en: {
+                            ...p.dictionaries.en,
+                            nav: { ...p.dictionaries.en.nav, role },
+                          },
+                        }
+                      : p.dictionaries,
+                  };
+                })
               }
             />
           </div>
@@ -328,7 +353,7 @@ export function SiteHeroEditor() {
                     value={hero.rest.join("\n")}
                     onChange={(v) =>
                       updateDictHero(loc, {
-                        rest: v.split("\n"),
+                        rest: v.trim() === "" ? [] : v.split("\n"),
                       })
                     }
                   />

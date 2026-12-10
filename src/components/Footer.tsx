@@ -3,9 +3,31 @@ import { LocaleLink, useLocale } from "../context/LocaleContext";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { Link } from "../context/RouterContext";
 
-function getPragueTime(): string {
+function resolveLocationTimeZone(location?: string): string {
+  const lower = (location ?? "").toLowerCase();
+  if (!lower) return "Asia/Kathmandu";
+  if (lower.includes("prague") || lower.includes("czech") || lower.includes("brno")) return "Europe/Prague";
+  if (lower.includes("london") || lower.includes("uk") || lower.includes("united kingdom")) return "Europe/London";
+  if (lower.includes("berlin") || lower.includes("munich") || lower.includes("germany")) return "Europe/Berlin";
+  if (lower.includes("paris") || lower.includes("france")) return "Europe/Paris";
+  if (lower.includes("amsterdam") || lower.includes("netherlands")) return "Europe/Amsterdam";
+  if (lower.includes("zurich") || lower.includes("switzerland")) return "Europe/Zurich";
+  if (lower.includes("new york") || lower.includes("boston") || lower.includes("miami")) return "America/New_York";
+  if (lower.includes("toronto") || lower.includes("montreal")) return "America/Toronto";
+  if (lower.includes("san francisco") || lower.includes("los angeles") || lower.includes("seattle")) return "America/Los_Angeles";
+  if (lower.includes("chicago") || lower.includes("austin")) return "America/Chicago";
+  if (lower.includes("sydney") || lower.includes("melbourne") || lower.includes("australia")) return "Australia/Sydney";
+  if (lower.includes("tokyo") || lower.includes("japan")) return "Asia/Tokyo";
+  if (lower.includes("singapore")) return "Asia/Singapore";
+  if (lower.includes("dubai") || lower.includes("uae")) return "Asia/Dubai";
+  if (lower.includes("delhi") || lower.includes("mumbai") || lower.includes("bangalore") || lower.includes("india")) return "Asia/Kolkata";
+  return "Asia/Kathmandu";
+}
+
+function getLocalTime(location?: string): string {
+  const timeZone = resolveLocationTimeZone(location);
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Prague",
+    timeZone,
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -57,10 +79,10 @@ export function Footer() {
   const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
-    setTime(getPragueTime());
-    const id = window.setInterval(() => setTime(getPragueTime()), 30_000);
+    setTime(getLocalTime(siteMeta.location));
+    const id = window.setInterval(() => setTime(getLocalTime(siteMeta.location)), 30_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [siteMeta.location]);
 
   const designedBy = t.footer.designedBy.replace("{name}", siteMeta.name);
 
@@ -104,24 +126,26 @@ export function Footer() {
             { label: "LinkedIn", href: siteMeta.social.linkedin, icon: <LinkedInIcon /> },
             { label: "Behance", href: siteMeta.social.behance, icon: <BehanceIcon /> },
             { label: "Dribbble", href: siteMeta.social.dribbble, icon: <DribbbleIcon /> },
-          ].map((social) => (
-            <a
-              key={social.label}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="pointer"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] px-4 py-2 text-[13px] transition-all duration-200 hover:border-[var(--color-text-muted)] hover:text-[var(--color-text)] active:scale-[0.96] active:bg-white/[0.06] active:text-[var(--color-text)]"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-4 w-4 items-center justify-center"
+          ]
+            .filter((social) => Boolean(social.href && social.href.trim()))
+            .map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="pointer"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] px-4 py-2 text-[13px] transition-all duration-200 hover:border-[var(--color-text-muted)] hover:text-[var(--color-text)] active:scale-[0.96] active:bg-white/[0.06] active:text-[var(--color-text)]"
               >
-                {social.icon}
-              </span>
-              {social.label}
-            </a>
-          ))}
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-4 w-4 items-center justify-center"
+                >
+                  {social.icon}
+                </span>
+                {social.label}
+              </a>
+            ))}
         </div>
       </div>
     </footer>

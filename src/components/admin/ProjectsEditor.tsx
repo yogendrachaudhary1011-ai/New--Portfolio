@@ -68,7 +68,8 @@ function emptyProject(nextSortOrder: number): Project {
 }
 
 export function ProjectsEditor() {
-  const { projects, upsertProject, deleteProject } = usePortfolioData();
+  const { projects, upsertProject, deleteProject, reportAdminError } =
+    usePortfolioData();
   const { toast } = useToast();
   const [editing, setEditing] = useState<Project | null>(null);
   const [previousSlug, setPreviousSlug] = useState<string | undefined>(undefined);
@@ -100,10 +101,8 @@ export function ProjectsEditor() {
       setEditing(null);
       setPreviousSlug(undefined);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save project.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save project.");
+      toast(parsed.message, "error");
     } finally {
       setSaving(false);
     }
@@ -118,10 +117,8 @@ export function ProjectsEditor() {
       if (editing?.slug === pendingDeleteSlug) setEditing(null);
       setPendingDeleteSlug(null);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to delete project.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to delete project.");
+      toast(parsed.message, "error");
     } finally {
       setDeleting(false);
     }
@@ -138,10 +135,8 @@ export function ProjectsEditor() {
         "success"
       );
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to update visibility.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to update visibility.");
+      toast(parsed.message, "error");
     }
   };
 

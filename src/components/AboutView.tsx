@@ -80,6 +80,7 @@ function AboutSections({ from = 0, to }: { from?: number; to?: number }) {
 function AboutPhotos() {
   const { siteConfig } = usePortfolioData();
   const aboutPhotos = siteConfig.about.photos;
+  if (aboutPhotos.length === 0) return null;
   return (
     <section className="relative px-5 py-16 md:px-10 md:py-24">
       <div className="relative mx-auto w-full max-w-[89.5rem]">
@@ -160,6 +161,7 @@ function AboutSkills() {
 function AboutMusic() {
   const { t } = useLocale();
   const { siteConfig } = usePortfolioData();
+  if (siteConfig.about.albums.length === 0) return null;
   return (
     <section
       aria-labelledby="about-music-heading"

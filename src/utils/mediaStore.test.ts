@@ -13,7 +13,18 @@ import {
   hydrateProject,
   mergeSiteConfig,
   resolveEffectiveLocale,
+  resolveManagedCollection,
 } from "./siteConfigMerge";
+import { computeDocumentMeta } from "./documentMeta";
+import { serverTimestamp, Timestamp } from "firebase/firestore";
+import {
+  areSiteConfigsEquivalent,
+  isAuthorizedAdminEmail,
+  isRetryableAuthOrPermissionError,
+  parseAdminError,
+  stripUndefinedForFirestore,
+  validateSiteConfigPayloadBounds,
+} from "./adminAuth";
 import { DEFAULT_SITE_CONFIG } from "../data/defaults";
 import { projects } from "../data/projects";
 import { articles } from "../data/articles";
@@ -175,4 +186,296 @@ test("getEnabledLocales and resolveEffectiveLocale respect admin language toggle
   });
 });
 
+test("mergeSiteConfig preserves intentionally emptied arrays and db://media/ overrides", () => {
+  const custom = mergeSiteConfig(
+    {
+      heroPortrait: "db://media/m_custom_portrait",
+      featuredSlides: [],
+      services: [],
+      testimonials: [],
+      about: {
+        introImage: "db://media/m_about_intro",
+        photos: [],
+        skills: [],
+        tools: [],
+        albums: [],
+      },
+      dictionaries: {
+        en: {
+          ...DEFAULT_SITE_CONFIG.dictionaries.en,
+          hero: {
+            ...DEFAULT_SITE_CONFIG.dictionaries.en.hero,
+            rest: [],
+          },
+          about: {
+            ...DEFAULT_SITE_CONFIG.dictionaries.en.about,
+            intro: {
+              ...DEFAULT_SITE_CONFIG.dictionaries.en.about.intro,
+              paragraphs: [],
+            },
+            sections: [],
+          },
+          privacy: {
+            ...DEFAULT_SITE_CONFIG.dictionaries.en.privacy,
+            rightsItems: [],
+          },
+        },
+        ne: DEFAULT_SITE_CONFIG.dictionaries.ne,
+      },
+    },
+    DEFAULT_SITE_CONFIG
+  );
 
+  assert.equal(custom.heroPortrait, "db://media/m_custom_portrait");
+  assert.equal(custom.about.introImage, "db://media/m_about_intro");
+  assert.deepEqual(custom.featuredSlides, []);
+  assert.deepEqual(custom.services, []);
+  assert.deepEqual(custom.testimonials, []);
+  assert.deepEqual(custom.about.photos, []);
+  assert.deepEqual(custom.about.skills, []);
+  assert.deepEqual(custom.about.tools, []);
+  assert.deepEqual(custom.about.albums, []);
+  assert.deepEqual(custom.dictionaries.en.hero.rest, []);
+  assert.deepEqual(custom.dictionaries.en.about.intro.paragraphs, []);
+  assert.deepEqual(custom.dictionaries.en.about.sections, []);
+  assert.deepEqual(custom.dictionaries.en.privacy.rightsItems, []);
+});
+
+test("resolveManagedCollection keeps intentionally emptied/deleted collections empty once seeded", () => {
+  const unseeded = resolveManagedCollection({
+    snapshotDocs: [],
+    snapshotEmpty: true,
+    isMarkedSeeded: false,
+    defaults: projects,
+  });
+  assert.equal(unseeded.seeded, false);
+  assert.equal(unseeded.items.length, projects.length);
+
+  const cleared = resolveManagedCollection({
+    snapshotDocs: [],
+    snapshotEmpty: true,
+    isMarkedSeeded: true,
+    defaults: projects,
+  });
+  assert.equal(cleared.seeded, true);
+  assert.deepEqual(cleared.items, []);
+
+  const populated = resolveManagedCollection({
+    snapshotDocs: [projects[0]],
+    snapshotEmpty: false,
+    isMarkedSeeded: false,
+    defaults: projects,
+  });
+  assert.equal(populated.seeded, true);
+  assert.equal(populated.items.length, 1);
+});
+
+test("computeDocumentMeta updates document title and description dynamically from siteConfig and route", () => {
+  const editedConfig = mergeSiteConfig(
+    {
+      siteMeta: {
+        ...DEFAULT_SITE_CONFIG.siteMeta,
+        name: "Aarav Shrestha",
+        role: "Lead Staff Designer",
+      },
+      dictionaries: {
+        en: {
+          ...DEFAULT_SITE_CONFIG.dictionaries.en,
+          nav: {
+            ...DEFAULT_SITE_CONFIG.dictionaries.en.nav,
+            role: "Design Director",
+          },
+          work: {
+            ...DEFAULT_SITE_CONFIG.dictionaries.en.work,
+            pageHeading: "Craft & Systems",
+            pageIntro: "Selected design systems and product case studies.",
+          },
+        },
+        ne: DEFAULT_SITE_CONFIG.dictionaries.ne,
+      },
+    },
+    DEFAULT_SITE_CONFIG
+  );
+
+  const homeMeta = computeDocumentMeta({
+    route: "/",
+    locale: "en",
+    siteConfig: editedConfig,
+    projects,
+    articles,
+  });
+  assert.equal(homeMeta.title, "Aarav Shrestha — Design Director");
+  assert.ok(homeMeta.description.includes("Selected design systems"));
+
+  const workMeta = computeDocumentMeta({
+    route: "/work",
+    locale: "en",
+    siteConfig: editedConfig,
+    projects,
+    articles,
+  });
+  assert.equal(workMeta.title, "Craft & Systems — Aarav Shrestha");
+
+  const adminMeta = computeDocumentMeta({
+    route: "/admin",
+    locale: "en",
+    siteConfig: editedConfig,
+    projects,
+    articles,
+  });
+  assert.equal(adminMeta.title, "Admin — Aarav Shrestha");
+});
+
+test("isAuthorizedAdminEmail compares emails case-insensitively and trims whitespace", () => {
+  assert.equal(
+    isAuthorizedAdminEmail("  YogendraChaudhary1011@GMAIL.COM ", "yogendrachaudhary1011@gmail.com"),
+    true
+  );
+  assert.equal(
+    isAuthorizedAdminEmail("other@gmail.com", "yogendrachaudhary1011@gmail.com"),
+    false
+  );
+  assert.equal(isAuthorizedAdminEmail(null, "yogendrachaudhary1011@gmail.com"), false);
+});
+
+test("isRetryableAuthOrPermissionError identifies transient token/permission errors", () => {
+  assert.equal(
+    isRetryableAuthOrPermissionError({ code: "permission-denied", message: "Missing permissions" }),
+    true
+  );
+  assert.equal(
+    isRetryableAuthOrPermissionError(new Error("FirebaseError: Missing or insufficient permissions.")),
+    true
+  );
+  assert.equal(
+    isRetryableAuthOrPermissionError({ code: "auth/user-token-expired", message: "Expired" }),
+    true
+  );
+  assert.equal(isRetryableAuthOrPermissionError(new Error("Network offline")), false);
+});
+
+test("parseAdminError extracts human-readable messages from handleFirestoreError JSON envelopes and Auth errors", () => {
+  const missingSessionJson = JSON.stringify({
+    error: "Missing or insufficient permissions.",
+    operationType: "write",
+    path: "siteConfig/main",
+    authInfo: { userId: null, email: null, emailVerified: null, providerInfo: [] },
+  });
+  const missingSession = parseAdminError(new Error(missingSessionJson));
+  assert.equal(missingSession.isAuthError, true);
+  assert.match(missingSession.message, /session missing/i);
+
+  const permDeniedJson = JSON.stringify({
+    error: "permission-denied: Missing or insufficient permissions.",
+    operationType: "write",
+    path: "siteConfig/main",
+    authInfo: {
+      userId: "uid_123",
+      email: "user@example.com",
+      emailVerified: true,
+      providerInfo: [],
+    },
+  });
+  const permDenied = parseAdminError(new Error(permDeniedJson));
+  assert.equal(permDenied.isAuthError, true);
+  assert.equal(permDenied.isPermissionError, true);
+  assert.match(permDenied.message, /user@example\.com/);
+  assert.match(permDenied.message, /siteConfig\/main/);
+
+  const unverifiedJson = JSON.stringify({
+    error: "permission-denied",
+    operationType: "write",
+    path: "projects/test",
+    authInfo: {
+      userId: "uid_123",
+      email: "unverified@example.com",
+      emailVerified: false,
+      providerInfo: [],
+    },
+  });
+  const unverified = parseAdminError(new Error(unverifiedJson));
+  assert.equal(unverified.isAuthError, true);
+  assert.match(unverified.message, /verified/i);
+
+  const popupErr = parseAdminError({ code: "auth/popup-blocked", message: "Popup blocked" });
+  assert.equal(popupErr.isAuthError, true);
+  assert.match(popupErr.message, /popup/i);
+});
+
+test("validateSiteConfigPayloadBounds validates siteConfig fields and rejects missing or oversized bounds", () => {
+  const validPayload = {
+    siteMeta: DEFAULT_SITE_CONFIG.siteMeta,
+    heroPortrait: DEFAULT_SITE_CONFIG.heroPortrait,
+    featuredSlides: DEFAULT_SITE_CONFIG.featuredSlides,
+    services: DEFAULT_SITE_CONFIG.services,
+    testimonials: DEFAULT_SITE_CONFIG.testimonials,
+    about: DEFAULT_SITE_CONFIG.about,
+    personalCategories: DEFAULT_SITE_CONFIG.personalCategories,
+    dictionaries: DEFAULT_SITE_CONFIG.dictionaries,
+    updatedBy: "uid_owner",
+    updatedAt: new Date(),
+  };
+  assert.deepEqual(validateSiteConfigPayloadBounds(validPayload), { ok: true });
+
+  const badPortrait = validateSiteConfigPayloadBounds({
+    ...validPayload,
+    heroPortrait: "",
+  });
+  assert.equal(badPortrait.ok, false);
+
+  const badDicts = validateSiteConfigPayloadBounds({
+    ...validPayload,
+    dictionaries: { en: DEFAULT_SITE_CONFIG.dictionaries.en },
+  });
+  assert.equal(badDicts.ok, false);
+});
+
+test("stripUndefinedForFirestore strips undefined fields while preserving serverTimestamp and Timestamp instances", () => {
+  const createdTs = Timestamp.now();
+  const updatedSentinel = serverTimestamp();
+  const dateObj = new Date("2026-01-01T00:00:00Z");
+
+  const sanitized = stripUndefinedForFirestore({
+    slug: "eqvista",
+    optionalEmpty: undefined,
+    nested: {
+      keep: "hello",
+      drop: undefined,
+      arr: ["a", undefined, "b"],
+    },
+    createdAt: createdTs,
+    updatedAt: updatedSentinel,
+    exportedAt: dateObj,
+  });
+
+  assert.equal("optionalEmpty" in sanitized, false);
+  assert.equal("drop" in sanitized.nested, false);
+  assert.deepEqual(sanitized.nested.arr, ["a", "b"]);
+  assert.equal(sanitized.createdAt, createdTs);
+  assert.equal(sanitized.createdAt instanceof Timestamp, true);
+  assert.equal(sanitized.updatedAt, updatedSentinel);
+  assert.equal(
+    Object.getPrototypeOf(sanitized.updatedAt),
+    Object.getPrototypeOf(updatedSentinel)
+  );
+  assert.equal(sanitized.exportedAt, dateObj);
+});
+
+test("areSiteConfigsEquivalent ignores updatedBy and updatedAt metadata while detecting real edits", () => {
+  const base = structuredClone(DEFAULT_SITE_CONFIG);
+  const withTimestamp = {
+    ...structuredClone(DEFAULT_SITE_CONFIG),
+    updatedBy: "uid_abc",
+    updatedAt: Timestamp.now(),
+  };
+  assert.equal(areSiteConfigsEquivalent(base, withTimestamp), true);
+
+  const modified = {
+    ...structuredClone(withTimestamp),
+    siteMeta: {
+      ...withTimestamp.siteMeta,
+      name: "Updated Name",
+    },
+  };
+  assert.equal(areSiteConfigsEquivalent(base, modified), false);
+});

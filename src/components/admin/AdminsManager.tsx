@@ -15,7 +15,8 @@ import {
 } from "./AdminShared";
 
 export function AdminsManager() {
-  const { user, fetchAdmins, addAdmin, removeAdmin } = usePortfolioData();
+  const { user, fetchAdmins, addAdmin, removeAdmin, reportAdminError } =
+    usePortfolioData();
   const { toast } = useToast();
 
   const [admins, setAdmins] = useState<AdminUserDoc[]>([]);
@@ -33,14 +34,12 @@ export function AdminsManager() {
       const list = await fetchAdmins();
       setAdmins(list);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to load admins.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to load admins.");
+      toast(parsed.message, "error");
     } finally {
       setLoading(false);
     }
-  }, [fetchAdmins, toast]);
+  }, [fetchAdmins, reportAdminError, toast]);
 
   useEffect(() => {
     void load();
@@ -66,10 +65,8 @@ export function AdminsManager() {
       toast("Admin added.", "success");
       await load();
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to add admin.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to add admin.");
+      toast(parsed.message, "error");
     } finally {
       setSaving(false);
     }
@@ -84,10 +81,8 @@ export function AdminsManager() {
       toast("Admin removed.", "success");
       setPendingRemoveUid(null);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to remove admin.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to remove admin.");
+      toast(parsed.message, "error");
     } finally {
       setRemoving(false);
     }

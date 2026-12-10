@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SiteConfigData } from "../../data/types";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { useToast } from "../../context/ToastContext";
+import { areSiteConfigsEquivalent } from "../../utils/adminAuth";
 import {
   AdminCard,
   AdminSectionHeader,
@@ -9,18 +10,27 @@ import {
   LocalizedTextArea,
   PrimaryButton,
   SecondaryButton,
+  UnsavedBadge,
 } from "./AdminShared";
 
 export function TextsEditor() {
-  const { siteConfig, saveSiteConfig } = usePortfolioData();
+  const { siteConfig, saveSiteConfig, reportAdminError } = usePortfolioData();
   const { toast } = useToast();
   const [draft, setDraft] = useState<SiteConfigData>(() =>
     structuredClone(siteConfig)
   );
   const [saving, setSaving] = useState(false);
+  const isDirty = useMemo(
+    () => !areSiteConfigsEquivalent(draft, siteConfig),
+    [draft, siteConfig]
+  );
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = isDirty;
 
   useEffect(() => {
-    setDraft(structuredClone(siteConfig));
+    if (!isDirtyRef.current) {
+      setDraft(structuredClone(siteConfig));
+    }
   }, [siteConfig]);
 
   const handleSave = async () => {
@@ -29,10 +39,8 @@ export function TextsEditor() {
       await saveSiteConfig(draft);
       toast("All UI & page texts saved to Firestore.", "success");
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save UI texts.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save UI texts.");
+      toast(parsed.message, "error");
     } finally {
       setSaving(false);
     }
@@ -48,6 +56,7 @@ export function TextsEditor() {
         description="Edit every remaining text across the entire portfolio: navigation labels, work & project metadata labels, personal filters, about headings, footer, contact form labels/errors/toasts, and the full Privacy Policy."
         actions={
           <>
+            <UnsavedBadge visible={isDirty} />
             <SecondaryButton onClick={() => setDraft(structuredClone(siteConfig))}>
               Reset
             </SecondaryButton>
@@ -472,6 +481,72 @@ export function TextsEditor() {
             )
           )}
           <LocalizedInput
+            label="Personal Eyebrow Label"
+            value={{ en: en.personal.eyebrow, ne: ne.personal.eyebrow }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, personal: { ...p.dictionaries.en.personal, eyebrow: v.en } },
+                  ne: { ...p.dictionaries.ne, personal: { ...p.dictionaries.ne.personal, eyebrow: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedTextArea
+            label="Personal Hub Intro Copy"
+            rows={2}
+            value={{ en: en.personal.lede, ne: ne.personal.lede }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, personal: { ...p.dictionaries.en.personal, lede: v.en } },
+                  ne: { ...p.dictionaries.ne, personal: { ...p.dictionaries.ne.personal, lede: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Personal Enter Label"
+            value={{ en: en.personal.enter, ne: ne.personal.enter }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, personal: { ...p.dictionaries.en.personal, enter: v.en } },
+                  ne: { ...p.dictionaries.ne, personal: { ...p.dictionaries.ne.personal, enter: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Personal Pieces Suffix"
+            value={{ en: en.personal.pieces, ne: ne.personal.pieces }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, personal: { ...p.dictionaries.en.personal, pieces: v.en } },
+                  ne: { ...p.dictionaries.ne, personal: { ...p.dictionaries.ne.personal, pieces: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Personal Back Label"
+            value={{ en: en.personal.back, ne: ne.personal.back }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, personal: { ...p.dictionaries.en.personal, back: v.en } },
+                  ne: { ...p.dictionaries.ne, personal: { ...p.dictionaries.ne.personal, back: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
             label="Slideshow Play Aria Label"
             value={{ en: en.home.playSlideshow, ne: ne.home.playSlideshow }}
             onChange={(v) =>
@@ -493,6 +568,32 @@ export function TextsEditor() {
                 dictionaries: {
                   en: { ...p.dictionaries.en, home: { ...p.dictionaries.en.home, pauseSlideshow: v.en } },
                   ne: { ...p.dictionaries.ne, home: { ...p.dictionaries.ne.home, pauseSlideshow: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Carousel Scroll Left Aria Label"
+            value={{ en: en.home.scrollLeft, ne: ne.home.scrollLeft }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, home: { ...p.dictionaries.en.home, scrollLeft: v.en } },
+                  ne: { ...p.dictionaries.ne, home: { ...p.dictionaries.ne.home, scrollLeft: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Carousel Scroll Right Aria Label"
+            value={{ en: en.home.scrollRight, ne: ne.home.scrollRight }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, home: { ...p.dictionaries.en.home, scrollRight: v.en } },
+                  ne: { ...p.dictionaries.ne, home: { ...p.dictionaries.ne.home, scrollRight: v.ne } },
                 },
               }))
             }
@@ -546,6 +647,31 @@ export function TextsEditor() {
                     about: {
                       ...p.dictionaries.ne.about,
                       skills: { ...p.dictionaries.ne.about.skills, toolsHeading: v.ne },
+                    },
+                  },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Skills Section Aria Label"
+            value={{ en: en.about.skills.sectionLabel, ne: ne.about.skills.sectionLabel }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    about: {
+                      ...p.dictionaries.en.about,
+                      skills: { ...p.dictionaries.en.about.skills, sectionLabel: v.en },
+                    },
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    about: {
+                      ...p.dictionaries.ne.about,
+                      skills: { ...p.dictionaries.ne.about.skills, sectionLabel: v.ne },
                     },
                   },
                 },
@@ -766,6 +892,19 @@ export function TextsEditor() {
             }
           />
           <LocalizedInput
+            label="Consent Text Suffix (after privacy link)"
+            value={{ en: en.contact.consentSuffix, ne: ne.contact.consentSuffix }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, contact: { ...p.dictionaries.en.contact, consentSuffix: v.en } },
+                  ne: { ...p.dictionaries.ne, contact: { ...p.dictionaries.ne.contact, consentSuffix: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
             label="Validation Error: Missing Name"
             value={{ en: en.contact.errors.name, ne: ne.contact.errors.name }}
             onChange={(v) =>
@@ -891,6 +1030,31 @@ export function TextsEditor() {
               }))
             }
           />
+          <LocalizedInput
+            label="Network Error Toast Message"
+            value={{ en: en.contact.toast.networkError, ne: ne.contact.toast.networkError }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    contact: {
+                      ...p.dictionaries.en.contact,
+                      toast: { ...p.dictionaries.en.contact.toast, networkError: v.en },
+                    },
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    contact: {
+                      ...p.dictionaries.ne.contact,
+                      toast: { ...p.dictionaries.ne.contact.toast, networkError: v.ne },
+                    },
+                  },
+                },
+              }))
+            }
+          />
         </div>
       </AdminCard>
 
@@ -995,6 +1159,28 @@ export function TextsEditor() {
             }
           />
           <LocalizedInput
+            label="Data Controller Suffix (after email, e.g. phone)"
+            value={{
+              en: en.privacy.dataControllerSuffix,
+              ne: ne.privacy.dataControllerSuffix,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    privacy: { ...p.dictionaries.en.privacy, dataControllerSuffix: v.en },
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    privacy: { ...p.dictionaries.ne.privacy, dataControllerSuffix: v.ne },
+                  },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
             label="What Data Processed Heading"
             value={{
               en: en.privacy.dataProcessedHeading,
@@ -1011,6 +1197,97 @@ export function TextsEditor() {
                   ne: {
                     ...p.dictionaries.ne,
                     privacy: { ...p.dictionaries.ne.privacy, dataProcessedHeading: v.ne },
+                  },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Contact Form Subheading"
+            value={{
+              en: en.privacy.contactFormSubheading,
+              ne: ne.privacy.contactFormSubheading,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    privacy: { ...p.dictionaries.en.privacy, contactFormSubheading: v.en },
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    privacy: { ...p.dictionaries.ne.privacy, contactFormSubheading: v.ne },
+                  },
+                },
+              }))
+            }
+          />
+          <LocalizedTextArea
+            label="Contact Form Copy (before /contact link)"
+            rows={2}
+            value={{
+              en: en.privacy.contactFormPara1BeforeLink,
+              ne: ne.privacy.contactFormPara1BeforeLink,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    privacy: { ...p.dictionaries.en.privacy, contactFormPara1BeforeLink: v.en },
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    privacy: { ...p.dictionaries.ne.privacy, contactFormPara1BeforeLink: v.ne },
+                  },
+                },
+              }))
+            }
+          />
+          <LocalizedTextArea
+            label="Contact Form Copy (between /contact and email)"
+            rows={2}
+            value={{
+              en: en.privacy.contactFormPara1Mid,
+              ne: ne.privacy.contactFormPara1Mid,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    privacy: { ...p.dictionaries.en.privacy, contactFormPara1Mid: v.en },
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    privacy: { ...p.dictionaries.ne.privacy, contactFormPara1Mid: v.ne },
+                  },
+                },
+              }))
+            }
+          />
+          <LocalizedTextArea
+            label="Contact Form Copy (after email)"
+            rows={2}
+            value={{
+              en: en.privacy.contactFormPara1AfterEmail,
+              ne: ne.privacy.contactFormPara1AfterEmail,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: {
+                    ...p.dictionaries.en,
+                    privacy: { ...p.dictionaries.en.privacy, contactFormPara1AfterEmail: v.en },
+                  },
+                  ne: {
+                    ...p.dictionaries.ne,
+                    privacy: { ...p.dictionaries.ne.privacy, contactFormPara1AfterEmail: v.ne },
                   },
                 },
               }))
@@ -1112,6 +1389,19 @@ export function TextsEditor() {
               }))
             }
           />
+          <LocalizedInput
+            label="Rights Intro Sentence"
+            value={{ en: en.privacy.rightsIntro, ne: ne.privacy.rightsIntro }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, privacy: { ...p.dictionaries.en.privacy, rightsIntro: v.en } },
+                  ne: { ...p.dictionaries.ne, privacy: { ...p.dictionaries.ne.privacy, rightsIntro: v.ne } },
+                },
+              }))
+            }
+          />
           <LocalizedTextArea
             label="Rights Bullet List (one per line)"
             rows={5}
@@ -1143,6 +1433,86 @@ export function TextsEditor() {
                         .filter(Boolean),
                     },
                   },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Rights Complaint Prefix"
+            value={{
+              en: en.privacy.rightsComplaintPrefix,
+              ne: ne.privacy.rightsComplaintPrefix,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, privacy: { ...p.dictionaries.en.privacy, rightsComplaintPrefix: v.en } },
+                  ne: { ...p.dictionaries.ne, privacy: { ...p.dictionaries.ne.privacy, rightsComplaintPrefix: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Rights Complaint Authority Name"
+            value={{
+              en: en.privacy.rightsComplaintAuthority,
+              ne: ne.privacy.rightsComplaintAuthority,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, privacy: { ...p.dictionaries.en.privacy, rightsComplaintAuthority: v.en } },
+                  ne: { ...p.dictionaries.ne, privacy: { ...p.dictionaries.ne.privacy, rightsComplaintAuthority: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Rights Complaint Authority URL"
+            value={{
+              en: en.privacy.rightsComplaintUrl,
+              ne: ne.privacy.rightsComplaintUrl,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, privacy: { ...p.dictionaries.en.privacy, rightsComplaintUrl: v.en } },
+                  ne: { ...p.dictionaries.ne, privacy: { ...p.dictionaries.ne.privacy, rightsComplaintUrl: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Rights Contact Prefix (before email)"
+            value={{
+              en: en.privacy.rightsContactPrefix,
+              ne: ne.privacy.rightsContactPrefix,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, privacy: { ...p.dictionaries.en.privacy, rightsContactPrefix: v.en } },
+                  ne: { ...p.dictionaries.ne, privacy: { ...p.dictionaries.ne.privacy, rightsContactPrefix: v.ne } },
+                },
+              }))
+            }
+          />
+          <LocalizedInput
+            label="Rights Contact Suffix (after email)"
+            value={{
+              en: en.privacy.rightsContactSuffix,
+              ne: ne.privacy.rightsContactSuffix,
+            }}
+            onChange={(v) =>
+              setDraft((p) => ({
+                ...p,
+                dictionaries: {
+                  en: { ...p.dictionaries.en, privacy: { ...p.dictionaries.en.privacy, rightsContactSuffix: v.en } },
+                  ne: { ...p.dictionaries.ne, privacy: { ...p.dictionaries.ne.privacy, rightsContactSuffix: v.ne } },
                 },
               }))
             }

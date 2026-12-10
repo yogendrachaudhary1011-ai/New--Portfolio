@@ -1,7 +1,8 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, type User } from "firebase/auth";
 import { doc, getDocFromServer, getFirestore } from "firebase/firestore";
 import firebaseConfig from "../firebase-applet-config.json";
+import { isRetryableAuthOrPermissionError } from "./utils/adminAuth";
 
 const app = initializeApp(firebaseConfig);
 
@@ -62,6 +63,38 @@ export function handleFirestoreError(
   };
   console.error("Firestore Error: ", JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
+}
+
+export async function requireVerifiedAdminUser(forceRefresh = false): Promise<User> {
+  await auth.authStateReady();
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error("Not authenticated. Please sign in with your Google admin account.");
+  }
+  if (!currentUser.emailVerified) {
+    await currentUser.reload();
+  }
+  if (!currentUser.emailVerified) {
+    throw new Error("Your Google account email is not verified.");
+  }
+  await currentUser.getIdToken(forceRefresh);
+  return currentUser;
+}
+
+export async function withAdminWriteRetry<T>(
+  operation: (uid: string) => Promise<T>
+): Promise<T> {
+  const user = await requireVerifiedAdminUser(false);
+  try {
+    return await operation(user.uid);
+  } catch (err) {
+    if (!isRetryableAuthOrPermissionError(err)) {
+      throw err;
+    }
+    // Refresh the Firebase ID token once and retry in case the session token went stale
+    const refreshedUser = await requireVerifiedAdminUser(true);
+    return await operation(refreshedUser.uid);
+  }
 }
 
 export async function testConnection(): Promise<boolean> {

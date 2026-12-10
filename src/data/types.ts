@@ -187,6 +187,11 @@ export interface SiteMetaConfig {
     en: boolean;
     ne: boolean;
   };
+  seededCollections?: {
+    projects?: boolean;
+    articles?: boolean;
+    personalItems?: boolean;
+  };
 }
 
 export interface ServiceItem {

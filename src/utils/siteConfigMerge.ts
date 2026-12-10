@@ -89,7 +89,7 @@ function mergeDictionary(
       ...base.hero,
       ...(partial.hero ?? {}),
       rest:
-        Array.isArray(partial.hero?.rest) && partial.hero.rest.length > 0
+        Array.isArray(partial.hero?.rest)
           ? partial.hero.rest
           : base.hero.rest,
       meta: {
@@ -122,13 +122,12 @@ function mergeDictionary(
         ...base.about.intro,
         ...(partial.about?.intro ?? {}),
         paragraphs:
-          Array.isArray(partial.about?.intro?.paragraphs) &&
-          partial.about.intro.paragraphs.length > 0
+          Array.isArray(partial.about?.intro?.paragraphs)
             ? partial.about.intro.paragraphs
             : base.about.intro.paragraphs,
       },
       sections:
-        Array.isArray(partial.about?.sections) && partial.about.sections.length > 0
+        Array.isArray(partial.about?.sections)
           ? partial.about.sections
           : base.about.sections,
       skills: {
@@ -172,8 +171,7 @@ function mergeDictionary(
       ...base.privacy,
       ...(partial.privacy ?? {}),
       rightsItems:
-        Array.isArray(partial.privacy?.rightsItems) &&
-        partial.privacy.rightsItems.length > 0
+        Array.isArray(partial.privacy?.rightsItems)
           ? partial.privacy.rightsItems
           : base.privacy.rightsItems,
     },
@@ -184,7 +182,7 @@ function hydrateServices(
   raw: ServiceItem[] | undefined,
   defaults: ServiceItem[]
 ): ServiceItem[] {
-  if (!Array.isArray(raw) || raw.length === 0) return structuredClone(defaults);
+  if (!Array.isArray(raw)) return structuredClone(defaults);
   return raw.map((srv, idx) => {
     const def = defaults.find((d) => d.index === srv.index) ?? defaults[idx];
     return {
@@ -218,7 +216,7 @@ function hydratePersonalCategories(
   raw: PersonalCategoryData[] | undefined,
   defaults: PersonalCategoryData[]
 ): PersonalCategoryData[] {
-  if (!Array.isArray(raw) || raw.length === 0) return structuredClone(defaults);
+  if (!Array.isArray(raw)) return structuredClone(defaults);
   return raw.map((cat) => {
     const def = defaults.find((d) => d.id === cat.id);
     return {
@@ -344,20 +342,39 @@ export function mergeSiteConfig(
         ...defaults.siteMeta.languagesEnabled,
         ...(partial.siteMeta?.languagesEnabled ?? {}),
       },
+      seededCollections: {
+        ...(defaults.siteMeta.seededCollections ?? {}),
+        ...(partial.siteMeta?.seededCollections ?? {}),
+      },
     },
-    heroPortrait: partial.heroPortrait || defaults.heroPortrait,
+    heroPortrait:
+      typeof partial.heroPortrait === "string" && partial.heroPortrait.trim().length > 0
+        ? partial.heroPortrait
+        : defaults.heroPortrait,
     featuredSlides:
-      Array.isArray(partial.featuredSlides) && partial.featuredSlides.length > 0
+      Array.isArray(partial.featuredSlides)
         ? partial.featuredSlides
         : defaults.featuredSlides,
     services: hydrateServices(partial.services, defaults.services),
     testimonials: hydrateTestimonials(partial.testimonials, defaults.testimonials),
     about: {
-      introImage: partial.about?.introImage || defaults.about.introImage,
-      photos: partial.about?.photos ?? defaults.about.photos,
-      skills: partial.about?.skills ?? defaults.about.skills,
-      tools: partial.about?.tools ?? defaults.about.tools,
-      albums: partial.about?.albums ?? defaults.about.albums,
+      introImage:
+        typeof partial.about?.introImage === "string" &&
+        partial.about.introImage.trim().length > 0
+          ? partial.about.introImage
+          : defaults.about.introImage,
+      photos: Array.isArray(partial.about?.photos)
+        ? partial.about.photos
+        : defaults.about.photos,
+      skills: Array.isArray(partial.about?.skills)
+        ? partial.about.skills
+        : defaults.about.skills,
+      tools: Array.isArray(partial.about?.tools)
+        ? partial.about.tools
+        : defaults.about.tools,
+      albums: Array.isArray(partial.about?.albums)
+        ? partial.about.albums
+        : defaults.about.albums,
     },
     personalCategories: hydratePersonalCategories(
       partial.personalCategories,
@@ -370,4 +387,19 @@ export function mergeSiteConfig(
     updatedBy: partial.updatedBy,
     updatedAt: partial.updatedAt,
   };
+}
+
+export function resolveManagedCollection<T>(opts: {
+  snapshotDocs: T[];
+  snapshotEmpty: boolean;
+  isMarkedSeeded: boolean;
+  defaults: T[];
+}): { items: T[]; seeded: boolean } {
+  if (!opts.snapshotEmpty) {
+    return { items: opts.snapshotDocs, seeded: true };
+  }
+  if (opts.isMarkedSeeded) {
+    return { items: [], seeded: true };
+  }
+  return { items: opts.defaults, seeded: false };
 }

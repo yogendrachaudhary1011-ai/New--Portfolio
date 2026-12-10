@@ -1,35 +1,38 @@
 export const aboutPhotos = [
-  { src: "/images/about/personal-1.jpeg", alt: "Kristian — personal photo" },
-  { src: "/images/about/personal-2.jpeg", alt: "Kristian — personal photo" },
-  { src: "/images/about/event-2fresh.png", alt: "At a 2Fresh event" },
-  { src: "/images/about/tennis.png", alt: "Playing tennis" },
+  { src: "/images/about/personal-1.jpeg", alt: "Yogendra Chaudhary — design studio snapshot" },
+  { src: "/images/about/personal-2.jpeg", alt: "Yogendra Chaudhary — workspace moments" },
+  { src: "/images/about/event-2fresh.png", alt: "Design review and team collaboration" },
+  { src: "/images/about/tennis.png", alt: "Outside of product work" },
 ] as const;
 
 export const aboutSkills = [
-  "UX Design",
-  "UI Design",
+  "User Interface Design",
+  "Visual Design",
+  "Responsive Web & Mobile Design",
+  "Typography & Color Theory",
+  "Layout & Grid Systems",
   "Design Systems",
-  "Web Design",
-  "Visual Identity",
-  "Visual Direction",
+  "High-Fidelity Mockups",
+  "User Research",
+  "User Personas",
+  "User Journey Mapping",
+  "Information Architecture",
+  "User Flows & Wireframing",
+  "Usability Testing",
   "Prototyping",
-  "Motion Design",
-  "3D Design",
-  "3D Printing",
-  "Vibecoding",
-  "Photography",
+  "Accessibility",
+  "Developer Handoff",
+  "Cross-functional Collaboration",
 ] as const;
 
 export const aboutTools = [
   "Figma",
-  "Blender",
-  "Spline",
   "Adobe Photoshop",
   "Adobe Illustrator",
-  "After Effects",
-  "Unicorn Studio",
-  "ChatGPT",
+  "Canva",
+  "Figma AI",
   "Claude",
+  "ChatGPT",
 ] as const;
 
 export const aboutAlbums = [

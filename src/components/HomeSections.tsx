@@ -53,7 +53,7 @@ export function Hero() {
               {t.hero.place}
             </span>
             {t.hero.afterPlace}
-            <br />
+            {t.hero.rest.length > 0 && <br />}
             {t.hero.rest.map((line, i) => (
               <span key={i}>
                 {line}
@@ -442,27 +442,29 @@ export function Services() {
           </h2>
         </Reveal>
 
-        <ul className="grid border-t border-[var(--color-border)] md:grid-cols-3">
-          {services.map((service, i) => (
-            <Reveal
-              key={service.index}
-              delay={0.05 * i}
-              className="border-b border-[var(--color-border)] md:[&:not(:nth-child(3n))]:border-r md:[&:not(:nth-child(3n))]:border-[var(--color-border)]"
-            >
-              <li className="py-6 md:p-8">
-                <span className="text-[11px] text-[var(--color-text-muted)]">
-                  {service.index}
-                </span>
-                <h3 className="mt-5 font-serif text-[26px] font-light leading-tight md:mt-8 md:text-[30px]">
-                  {pickLocalized(service.title, locale)}
-                </h3>
-                <p className="mt-3 text-[15px] leading-[1.55] text-[var(--color-text-muted)] md:mt-6 md:max-w-[34ch]">
-                  {pickLocalized(service.description, locale)}
-                </p>
-              </li>
-            </Reveal>
-          ))}
-        </ul>
+        {services.length > 0 && (
+          <ul className="grid border-t border-[var(--color-border)] md:grid-cols-3">
+            {services.map((service, i) => (
+              <Reveal
+                key={service.index}
+                delay={0.05 * i}
+                className="border-b border-[var(--color-border)] md:[&:not(:nth-child(3n))]:border-r md:[&:not(:nth-child(3n))]:border-[var(--color-border)]"
+              >
+                <li className="py-6 md:p-8">
+                  <span className="text-[11px] text-[var(--color-text-muted)]">
+                    {service.index}
+                  </span>
+                  <h3 className="mt-5 font-serif text-[26px] font-light leading-tight md:mt-8 md:text-[30px]">
+                    {pickLocalized(service.title, locale)}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-[1.55] text-[var(--color-text-muted)] md:mt-6 md:max-w-[34ch]">
+                    {pickLocalized(service.description, locale)}
+                  </p>
+                </li>
+              </Reveal>
+            ))}
+          </ul>
+        )}
 
         <Reveal>
           <div className="flex flex-col items-start gap-6 border-b border-[var(--color-border)] py-12 md:flex-row md:items-center md:justify-between md:gap-10 md:px-8 md:py-14">

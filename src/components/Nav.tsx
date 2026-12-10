@@ -352,7 +352,7 @@ export function Nav() {
               {siteMeta.name}
             </LocaleLink>
             <span className="hidden text-[var(--color-text-muted)] md:inline">
-              {t.nav.role}
+              {t.nav.role || siteMeta.role}
             </span>
           </div>
 

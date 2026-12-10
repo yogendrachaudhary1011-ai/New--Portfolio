@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   PersonalCategoryId,
   PersonalFilterTag,
@@ -7,6 +7,7 @@ import type {
 } from "../../data/types";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { useToast } from "../../context/ToastContext";
+import { areSiteConfigsEquivalent } from "../../utils/adminAuth";
 import {
   AdminCard,
   AdminSectionHeader,
@@ -21,6 +22,7 @@ import {
   SecondaryButton,
   TextInput,
   ToggleCheckbox,
+  UnsavedBadge,
 } from "./AdminShared";
 
 const CATEGORY_TABS: Array<{ id: PersonalCategoryId; label: string }> = [
@@ -36,6 +38,7 @@ export function PersonalEditor() {
     personalItems,
     upsertPersonalItem,
     deletePersonalItem,
+    reportAdminError,
   } = usePortfolioData();
   const { toast } = useToast();
 
@@ -45,6 +48,12 @@ export function PersonalEditor() {
     structuredClone(siteConfig)
   );
   const [savingCat, setSavingCat] = useState(false);
+  const isDirty = useMemo(
+    () => !areSiteConfigsEquivalent(configDraft, siteConfig),
+    [configDraft, siteConfig]
+  );
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = isDirty;
 
   const [editingItem, setEditingItem] = useState<PersonalItemDoc | null>(null);
   const [savingItem, setSavingItem] = useState(false);
@@ -52,7 +61,9 @@ export function PersonalEditor() {
   const [deletingItem, setDeletingItem] = useState(false);
 
   useEffect(() => {
-    setConfigDraft(structuredClone(siteConfig));
+    if (!isDirtyRef.current) {
+      setConfigDraft(structuredClone(siteConfig));
+    }
   }, [siteConfig]);
 
   const catItems = personalItems
@@ -65,10 +76,8 @@ export function PersonalEditor() {
       await saveSiteConfig(configDraft);
       toast("Personal hub & categories saved.", "success");
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save categories.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save categories.");
+      toast(parsed.message, "error");
     } finally {
       setSavingCat(false);
     }
@@ -86,10 +95,8 @@ export function PersonalEditor() {
       toast("Gallery item saved.", "success");
       setEditingItem(null);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save item.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save item.");
+      toast(parsed.message, "error");
     } finally {
       setSavingItem(false);
     }
@@ -104,10 +111,8 @@ export function PersonalEditor() {
       if (editingItem?.id === pendingDeleteId) setEditingItem(null);
       setPendingDeleteId(null);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to delete item.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to delete item.");
+      toast(parsed.message, "error");
     } finally {
       setDeletingItem(false);
     }
@@ -124,9 +129,17 @@ export function PersonalEditor() {
         title="Personal Works & Galleries"
         description="Edit the Personal Hub headline, category covers (Photography, 2D & Graphic, 3D Design), and all gallery items."
         actions={
-          <PrimaryButton onClick={handleSaveCategories} disabled={savingCat}>
-            {savingCat ? "Saving…" : "Save Hub & Categories"}
-          </PrimaryButton>
+          <>
+            <UnsavedBadge visible={isDirty} />
+            {isDirty && (
+              <SecondaryButton onClick={() => setConfigDraft(structuredClone(siteConfig))}>
+                Reset Hub
+              </SecondaryButton>
+            )}
+            <PrimaryButton onClick={handleSaveCategories} disabled={savingCat}>
+              {savingCat ? "Saving…" : "Save Hub & Categories"}
+            </PrimaryButton>
+          </>
         }
       />
 
@@ -212,6 +225,17 @@ export function PersonalEditor() {
                 setConfigDraft((p) => {
                   const next = [...p.personalCategories];
                   next[catIndex] = { ...next[catIndex], intro };
+                  return { ...p, personalCategories: next };
+                })
+              }
+            />
+            <LocalizedInput
+              label="Category Cover Alt Text"
+              value={currentCategory.coverAlt ?? { en: "", ne: "" }}
+              onChange={(coverAlt) =>
+                setConfigDraft((p) => {
+                  const next = [...p.personalCategories];
+                  next[catIndex] = { ...next[catIndex], coverAlt };
                   return { ...p, personalCategories: next };
                 })
               }

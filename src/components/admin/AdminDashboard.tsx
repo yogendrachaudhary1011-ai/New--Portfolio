@@ -3,6 +3,7 @@ import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { Link } from "../../context/RouterContext";
 import { useToast } from "../../context/ToastContext";
 import { PRIMARY_ADMIN_EMAIL, testConnection } from "../../firebase";
+import { parseAdminError } from "../../utils/adminAuth";
 import { AboutEditor } from "./AboutEditor";
 import {
   AdminCard,
@@ -50,6 +51,11 @@ export function AdminDashboard() {
     user,
     authReady,
     isAdmin,
+    authIssue,
+    authIssueTitle,
+    clearAuthIssue,
+    reauthenticate,
+    reportAdminError,
     signInWithGoogle,
     signOutUser,
     projects,
@@ -65,6 +71,7 @@ export function AdminDashboard() {
   const [seeding, setSeeding] = useState(false);
   const [seedConfirmOpen, setSeedConfirmOpen] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+  const [reauthBusy, setReauthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [connState, setConnState] = useState<string | null>(null);
 
@@ -74,22 +81,28 @@ export function AdminDashboard() {
     try {
       await signInWithGoogle();
     } catch (err) {
-      const code =
-        err && typeof err === "object" && "code" in err
-          ? String((err as { code?: unknown }).code)
-          : "";
-      let msg = err instanceof Error ? err.message : "Google sign-in failed.";
-      if (code === "auth/unauthorized-domain") {
-        const host =
-          typeof window !== "undefined" ? window.location.hostname : "this domain";
-        msg = `Domain "${host}" is not authorized in Firebase Authentication. Add "${host}" under Firebase Console -> Authentication -> Settings -> Authorized domains.`;
-      } else if (code === "auth/popup-blocked") {
-        msg = "Sign-in popup was blocked by your browser. Allow popups for this site and try again.";
-      }
-      setAuthError(msg);
-      toast(msg, "error");
+      const parsed = parseAdminError(err, "Google sign-in failed.");
+      setAuthError(parsed.message);
+      toast(parsed.message, "error");
     } finally {
       setAuthBusy(false);
+    }
+  };
+
+  const handleReauthenticate = async () => {
+    setReauthBusy(true);
+    try {
+      const ok = await reauthenticate();
+      if (ok) {
+        toast("Session refreshed. Click Save again to apply your changes.", "success");
+      } else {
+        toast("Signed-in account does not have admin permission.", "error");
+      }
+    } catch (err) {
+      const parsed = reportAdminError(err, "Re-authentication failed.");
+      toast(parsed.message, "error");
+    } finally {
+      setReauthBusy(false);
     }
   };
 
@@ -103,10 +116,8 @@ export function AdminDashboard() {
       );
       setSeedConfirmOpen(false);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Seeding failed.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Seeding failed.");
+      toast(parsed.message, "error");
     } finally {
       setSeeding(false);
     }
@@ -241,6 +252,33 @@ export function AdminDashboard() {
         </aside>
 
         <main className="min-w-0 pb-16">
+          {authIssue && (
+            <div
+              role="alert"
+              className="mb-6 flex flex-col gap-3 border border-[#E5484D]/50 bg-[#E5484D]/[0.08] p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="space-y-1">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-[#ff9ea2]">
+                  {authIssueTitle ?? "Authentication Required"}
+                </p>
+                <p className="text-[13px] leading-relaxed text-[#fdfdfd]">
+                  {authIssue}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <PrimaryButton
+                  onClick={() => void handleReauthenticate()}
+                  disabled={reauthBusy}
+                >
+                  {reauthBusy ? "Re-authenticating…" : "Re-authenticate with Google"}
+                </PrimaryButton>
+                <SecondaryButton onClick={clearAuthIssue} className="h-9">
+                  Dismiss
+                </SecondaryButton>
+              </div>
+            </div>
+          )}
+
           {activeTab === "overview" && (
             <div className="space-y-6">
               <AdminSectionHeader

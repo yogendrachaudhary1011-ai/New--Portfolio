@@ -1,14 +1,14 @@
 export const siteMeta = {
-  name: "Kristian Ulrych",
-  role: "Digital Product Designer",
-  location: "Prague, Czechia",
-  studio: "Veevoy",
-  email: "kristian.ulrych@gmail.com",
-  emailDisplay: "kristian.ulrych@gmail.com",
+  name: "Yogendra Chaudhary",
+  role: "UI/UX Designer · Junior Product Designer",
+  location: "Kathmandu, Nepal",
+  studio: "Aarawan Media & Tech",
+  email: "yogendrachaudhary2061@gmail.com",
+  emailDisplay: "yogendrachaudhary2061@gmail.com",
   social: {
-    linkedin: "https://www.linkedin.com/in/kristi%C3%A1n-ulrych-0355a030b/",
-    behance: "https://www.behance.net/kristianulrych",
-    dribbble: "https://dribbble.com/TwenntyOnee",
+    linkedin: "https://www.linkedin.com/in/yogendrach",
+    behance: "",
+    dribbble: "",
   },
   navEnabled: {
     work: true,

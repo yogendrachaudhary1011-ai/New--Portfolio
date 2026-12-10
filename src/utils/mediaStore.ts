@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
-import { auth, db, handleFirestoreError, OperationType } from "../firebase";
+import {
+  db,
+  handleFirestoreError,
+  OperationType,
+  requireVerifiedAdminUser,
+  withAdminWriteRetry,
+} from "../firebase";
 import {
   buildMediaDbRef,
   extractMediaAssetId,
@@ -156,10 +162,7 @@ export async function uploadMediaFileToFirestore(
   file: File,
   acceptKind: "image" | "video" | "any" = "any"
 ): Promise<UploadedMediaResult> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) {
-    throw new Error("You must be signed in as admin to upload files.");
-  }
+  await requireVerifiedAdminUser(false);
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -200,27 +203,37 @@ export async function uploadMediaFileToFirestore(
   const assetId = `m_${Date.now()}_${rand}`;
   const refStr = buildMediaDbRef(assetId);
   const cleanFileName = (file.name || "upload").slice(0, 200);
-  const payload: Record<string, unknown> = {
-    id: assetId,
-    dataUrl,
-    mimeType: mimeType.slice(0, 100),
-    fileName: cleanFileName,
-    byteSize: dataUrl.length,
-    uploadedBy: uid,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
-
-  if (typeof width === "number" && width > 0 && width <= 20000) {
-    payload.width = Math.round(width);
-  }
-  if (typeof height === "number" && height > 0 && height <= 20000) {
-    payload.height = Math.round(height);
-  }
 
   try {
-    await setDoc(doc(db, "mediaAssets", assetId), payload);
+    await withAdminWriteRetry(async (uid) => {
+      const payload: Record<string, unknown> = {
+        id: assetId,
+        dataUrl,
+        mimeType: mimeType.slice(0, 100),
+        fileName: cleanFileName,
+        byteSize: dataUrl.length,
+        uploadedBy: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      if (typeof width === "number" && width > 0 && width <= 20000) {
+        payload.width = Math.round(width);
+      }
+      if (typeof height === "number" && height > 0 && height <= 20000) {
+        payload.height = Math.round(height);
+      }
+
+      await setDoc(doc(db, "mediaAssets", assetId), payload);
+    });
   } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.message.includes("Not authenticated") ||
+        err.message.includes("email is not verified"))
+    ) {
+      throw err;
+    }
     handleFirestoreError(err, OperationType.CREATE, `mediaAssets/${assetId}`);
   }
 

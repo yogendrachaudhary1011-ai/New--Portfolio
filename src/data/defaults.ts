@@ -34,67 +34,55 @@ export const DEFAULT_FEATURED_SLIDES: string[] = [
 export const DEFAULT_SERVICES: ServiceItem[] = [
   {
     index: "01",
-    title: { en: "Product design", ne: "प्रोडक्ट डिजाइन" },
+    title: { en: "UI & Visual Design", ne: "UI र भिजुअल डिजाइन" },
     description: {
-      en: "End-to-end UX and UI for digital products — from early concepts and user flows to polished interfaces ready to ship. I focus on clarity, structure and details that make products easier to use.",
-      ne: "डिजिटल प्रोडक्टका लागि सुरुदेखि अन्त्यसम्मको UX र UI डिजाइन — प्रारम्भिक अवधारणा र युजर फ्लोदेखि विकासका लागि तयार परिष्कृत इन्टरफेससम्म। म स्पष्टता, संरचना र प्रयोग सहज बनाउने सूक्ष्म विवरणमा ध्यान दिन्छु।",
+      en: "High-fidelity interfaces, responsive web and mobile layouts, typography, color theory, and grid systems designed to feel functional, clean, and cohesive.",
+      ne: "कार्यात्मक, स्पष्ट र आकर्षक देखिने हाई-फिडेलिटी इन्टरफेस, रेस्पोन्सिभ वेब र मोबाइल लेआउट, टाइपोग्राफी, रङ प्रणाली र ग्रिड सिस्टम।",
     },
   },
   {
     index: "02",
-    title: { en: "Design systems", ne: "डिजाइन प्रणाली" },
+    title: { en: "UX Research & Flows", ne: "UX अनुसन्धान र युजर फ्लो" },
     description: {
-      en: "Scalable design systems with clear foundations, reusable components and practical documentation. Built to support both designers and developers, so the system stays useful beyond handoff.",
-      ne: "स्पष्ट आधार, पुनः प्रयोग गर्न मिल्ने कम्पोनेन्ट र व्यावहारिक डकुमेन्टेसनसहितका विस्तारयोग्य डिजाइन प्रणाली। डिजाइनर र डेभलपर दुवैलाई सहयोग पुग्ने गरी निर्माण गरिएको, ताकि हस्तान्तरणपछि पनि प्रणाली उपयोगी रहोस्।",
+      en: "User research, personas, journey mapping, information architecture, and wireframes that simplify multi-step registration, booking, and SaaS workflows.",
+      ne: "बहु-चरण दर्ता, बुकिङ र SaaS कार्यप्रवाहलाई सरल बनाउने युजर रिसर्च, पर्सोना, जर्नी म्यापिङ, इन्फर्मेसन आर्किटेक्चर र वायरफ्रेम।",
     },
   },
   {
     index: "03",
-    title: { en: "Interface direction", ne: "इन्टरफेस दिशा" },
+    title: { en: "Design Systems", ne: "डिजाइन प्रणाली" },
     description: {
-      en: "Visual direction for digital products that need a distinct and consistent presence. From typography and motion to imagery and UI details, I help shape interfaces that feel cohesive and memorable.",
-      ne: "विशिष्ट र एकरूप पहिचान चाहने डिजिटल प्रोडक्टका लागि भिजुअल दिशा। टाइपोग्राफी र मोसनदेखि तस्बिर र UI विवरणसम्म, एकरूप र स्मरणीय इन्टरफेस आकार दिन मद्दत गर्छु।",
+      en: "Scalable Figma component libraries, reusable variants, design tokens, and complete edge states—empty, pending, locked, and error—for consistent growth.",
+      ne: "निरन्तर र स्केलेबल विकासका लागि Figma कम्पोनेन्ट लाइब्रेरी, पुनः प्रयोग हुने भेरिएन्ट र empty, pending, locked तथा error जस्ता सम्पूर्ण इन्टरफेस अवस्थाहरू।",
     },
   },
   {
     index: "04",
-    title: { en: "Web design", ne: "वेब डिजाइन" },
+    title: { en: "B2B SaaS Workflows", ne: "B2B SaaS कार्यप्रवाह" },
     description: {
-      en: "Thoughtful websites for studios, founders and brands — with a strong sense of typography, structure and visual clarity. Designed to feel considered, expressive and easy to navigate.",
-      ne: "स्टुडियो, संस्थापक र ब्रान्डका लागि विचारशील वेबसाइटहरू — टाइपोग्राफी, संरचना र दृश्य स्पष्टताको बलियो आधारसहित। सोचविचार गरिएको, प्रभावशाली र नेभिगेट गर्न सहज हुने गरी डिजाइन गरिएको।",
+      en: "Structuring data-heavy modules including structured tables, filters, role permissions, document verification, and safe confirmations for irreversible actions.",
+      ne: "डेटा तालिका, फिल्टर, युजर रोल र अनुमति, डकुमेन्ट प्रमाणीकरण र संवेदनशील कार्यका लागि स्पष्ट कन्फर्मेसन ढाँचासहितका जटिल मोड्युलहरूको संरचना।",
     },
   },
   {
     index: "05",
-    title: { en: "Brand identity", ne: "ब्रान्ड पहिचान" },
+    title: { en: "Usability & Prototyping", ne: "प्रोटोटाइपिङ र परीक्षण" },
     description: {
-      en: "Visual identities and brand systems for digital products and modern businesses. Usually developed alongside the product, so brand and interface feel like one coherent experience.",
-      ne: "डिजिटल प्रोडक्ट र आधुनिक व्यवसायका लागि भिजुअल आइडेन्टिटी र ब्रान्ड प्रणाली। सामान्यतया प्रोडक्टसँगै विकास गरिन्छ, ताकि ब्रान्ड र इन्टरफेस एउटै एकीकृत अनुभव जस्तो लागोस्।",
+      en: "Interactive Figma prototypes, accessibility checks, and usability reviews that validate screen layouts and interaction patterns prior to engineering.",
+      ne: "विकासअघि नै स्क्रिन लेआउट र अन्तरक्रिया शैली प्रमाणित गर्न अन्तरक्रियात्मक Figma प्रोटोटाइप, पहुँचयोग्यता (Accessibility) र युजेबिलिटी परीक्षण।",
     },
   },
   {
     index: "06",
-    title: { en: "Advisory & audits", ne: "परामर्श र अडिट" },
+    title: { en: "AI-Assisted Handoff", ne: "AI-सहायक डिजाइन र ह्यान्डअफ" },
     description: {
-      en: "Focused design support for teams that need an outside perspective. UX/UI reviews, design system audits and hands-on feedback to identify gaps, sharpen decisions and move work forward.",
-      ne: "बाहिरी दृष्टिकोण चाहिने टिमहरूका लागि लक्षित डिजाइन सहयोग। कमजोरी पत्ता लगाउन, निर्णय तिखार्न र काम अघि बढाउन UX/UI समीक्षा, डिजाइन प्रणाली अडिट र व्यावहारिक सुझाव।",
+      en: "Using Claude, ChatGPT, and Figma AI alongside structured documentation to speed up UX synthesis, content structure, and developer collaboration.",
+      ne: "UX अनुसन्धान, डिजाइन डकुमेन्टेसन, कन्टेन्ट संरचना र डेभलपरहरूसँगको सहकार्य छिटो र सटीक बनाउन Claude, ChatGPT र Figma AI को प्रयोग।",
     },
   },
 ];
 
-export const DEFAULT_TESTIMONIALS: TestimonialItem[] = [
-  {
-    quote: {
-      en: "I’ve been working with Kristián for over two years, and he always delivers top-notch work. He has contributed to the creation of the visual identity, graphic materials, animations, and 3D designs for our virtual F1 league, and his work has had a significant impact on the growth and perception of the entire community. I appreciate his prompt communication, creativity, technical precision, and ability to deliver high-quality results even under tight deadlines. I can wholeheartedly recommend working with him.",
-      ne: "म विगत दुई वर्षभन्दा बढी समयदेखि क्रिस्टियानसँग काम गरिरहेको छु, र उनले सधैं उत्कृष्ट स्तरको काम दिन्छन्। हाम्रो भर्चुअल F1 लिगका लागि भिजुअल आइडेन्टिटी, ग्राफिक सामग्री, एनिमेसन र 3D डिजाइन निर्माणमा उनले महत्त्वपूर्ण योगदान दिएका छन्, जसले सम्पूर्ण समुदायको वृद्धि र पहिचानमा ठूलो प्रभाव पारेको छ। उनको छिटो संवाद, सिर्जनशीलता, प्राविधिक सूक्ष्मता र कडा समयसीमाभित्र पनि उच्च गुणस्तरको काम दिने क्षमताको म प्रशंसा गर्छु। म उनलाई पूर्ण विश्वासका साथ सिफारिस गर्छु।",
-    },
-    author: "Tomáš Šmaha",
-    affiliations: [
-      { en: "IT Specialist, Škoda Auto a.s.", ne: "IT विशेषज्ञ, Škoda Auto a.s." },
-      { en: "Owner, ForteXxGaming League", ne: "संस्थापक, ForteXxGaming League" },
-    ],
-  },
-];
+export const DEFAULT_TESTIMONIALS: TestimonialItem[] = [];
 
 export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   siteMeta: {

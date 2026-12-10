@@ -13,9 +13,11 @@ const FALLBACK_LOADER_THUMBNAILS = [
 function LoaderOverlay({ onFinished }: { onFinished: () => void }) {
   const { siteConfig } = usePortfolioData();
   const thumbnails =
-    siteConfig.featuredSlides.length >= 4
+    siteConfig.featuredSlides.length > 0
       ? siteConfig.featuredSlides.slice(0, 4)
-      : FALLBACK_LOADER_THUMBNAILS;
+      : siteConfig.heroPortrait.trim()
+        ? [siteConfig.heroPortrait]
+        : FALLBACK_LOADER_THUMBNAILS;
   const [stage, setStage] = useState<"loading" | "exiting" | "done">("loading");
   const [percent, setPercent] = useState(0);
   const [thumbIdx, setThumbIdx] = useState(0);

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SiteConfigData } from "../../data/types";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { useToast } from "../../context/ToastContext";
+import { areSiteConfigsEquivalent } from "../../utils/adminAuth";
 import {
   AdminCard,
   AdminSectionHeader,
@@ -13,18 +14,27 @@ import {
   PrimaryButton,
   SecondaryButton,
   TextInput,
+  UnsavedBadge,
 } from "./AdminShared";
 
 export function AboutEditor() {
-  const { siteConfig, saveSiteConfig } = usePortfolioData();
+  const { siteConfig, saveSiteConfig, reportAdminError } = usePortfolioData();
   const { toast } = useToast();
   const [draft, setDraft] = useState<SiteConfigData>(() =>
     structuredClone(siteConfig)
   );
   const [saving, setSaving] = useState(false);
+  const isDirty = useMemo(
+    () => !areSiteConfigsEquivalent(draft, siteConfig),
+    [draft, siteConfig]
+  );
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = isDirty;
 
   useEffect(() => {
-    setDraft(structuredClone(siteConfig));
+    if (!isDirtyRef.current) {
+      setDraft(structuredClone(siteConfig));
+    }
   }, [siteConfig]);
 
   const handleSave = async () => {
@@ -33,10 +43,8 @@ export function AboutEditor() {
       await saveSiteConfig(draft);
       toast("About page saved to Firestore.", "success");
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save About page.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save About page.");
+      toast(parsed.message, "error");
     } finally {
       setSaving(false);
     }
@@ -52,6 +60,7 @@ export function AboutEditor() {
         description="Manage bilingual story sections (EN / NE), hero photo, 4-photo grid, skills, tools, and album covers."
         actions={
           <>
+            <UnsavedBadge visible={isDirty} />
             <SecondaryButton onClick={() => setDraft(structuredClone(siteConfig))}>
               Reset
             </SecondaryButton>
@@ -474,7 +483,7 @@ export function AboutEditor() {
       </AdminCard>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <AdminCard title="Skills (comma or newline separated)">
+        <AdminCard title="Skills (one per line)">
           <textarea
             rows={5}
             value={draft.about.skills.join("\n")}

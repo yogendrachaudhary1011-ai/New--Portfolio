@@ -24,8 +24,12 @@ function formatTimestamp(ts: unknown): string {
 }
 
 export function MessagesInbox() {
-  const { fetchContactMessages, updateContactMessage, deleteContactMessage } =
-    usePortfolioData();
+  const {
+    fetchContactMessages,
+    updateContactMessage,
+    deleteContactMessage,
+    reportAdminError,
+  } = usePortfolioData();
   const { toast } = useToast();
 
   const [messages, setMessages] = useState<ContactMessageDoc[]>([]);
@@ -47,14 +51,12 @@ export function MessagesInbox() {
       });
       setNoteDrafts(notes);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to load messages.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to load messages.");
+      toast(parsed.message, "error");
     } finally {
       setLoading(false);
     }
-  }, [fetchContactMessages, toast]);
+  }, [fetchContactMessages, reportAdminError, toast]);
 
   useEffect(() => {
     void load();
@@ -77,10 +79,8 @@ export function MessagesInbox() {
       );
       toast("Message updated.", "success");
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to update message.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to update message.");
+      toast(parsed.message, "error");
     } finally {
       setSavingId(null);
     }
@@ -95,10 +95,8 @@ export function MessagesInbox() {
       toast("Message deleted.", "success");
       setPendingDeleteId(null);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to delete message.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to delete message.");
+      toast(parsed.message, "error");
     } finally {
       setDeleting(false);
     }

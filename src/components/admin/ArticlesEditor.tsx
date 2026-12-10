@@ -40,7 +40,8 @@ function emptyArticle(sortOrder: number): Article {
 }
 
 export function ArticlesEditor() {
-  const { articles, upsertArticle, deleteArticle } = usePortfolioData();
+  const { articles, upsertArticle, deleteArticle, reportAdminError } =
+    usePortfolioData();
   const { toast } = useToast();
   const [editing, setEditing] = useState<Article | null>(null);
   const [previousSlug, setPreviousSlug] = useState<string | undefined>(undefined);
@@ -73,12 +74,24 @@ export function ArticlesEditor() {
       setEditing(null);
       setPreviousSlug(undefined);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to save article.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to save article.");
+      toast(parsed.message, "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleQuickToggleHidden = async (art: Article) => {
+    try {
+      const nextHidden = !art.hidden;
+      await upsertArticle({ ...art, hidden: nextHidden }, art.slug);
+      toast(
+        nextHidden ? "Article hidden from public site." : "Article published.",
+        "success"
+      );
+    } catch (err) {
+      const parsed = reportAdminError(err, "Failed to update article visibility.");
+      toast(parsed.message, "error");
     }
   };
 
@@ -91,10 +104,8 @@ export function ArticlesEditor() {
       if (editing?.slug === pendingDeleteSlug) setEditing(null);
       setPendingDeleteSlug(null);
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "Failed to delete article.",
-        "error"
-      );
+      const parsed = reportAdminError(err, "Failed to delete article.");
+      toast(parsed.message, "error");
     } finally {
       setDeleting(false);
     }
@@ -631,11 +642,7 @@ export function ArticlesEditor() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <SecondaryButton
-                  onClick={() =>
-                    upsertArticle({ ...art, hidden: !art.hidden }, art.slug)
-                  }
-                >
+                <SecondaryButton onClick={() => void handleQuickToggleHidden(art)}>
                   {art.hidden ? "Publish" : "Hide"}
                 </SecondaryButton>
                 <PrimaryButton onClick={() => openEditor(art, art.slug)}>

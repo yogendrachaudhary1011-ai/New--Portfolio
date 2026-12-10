@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
+import { usePortfolioData } from "../../context/PortfolioDataContext";
 import type { Localized } from "../../data/types";
 import { cn } from "../../utils/cn";
 import {
@@ -6,6 +7,15 @@ import {
   useResolvedMediaSrc,
   type UploadedMediaResult,
 } from "../../utils/mediaStore";
+
+export function UnsavedBadge({ visible }: { visible: boolean }) {
+  if (!visible) return null;
+  return (
+    <span className="inline-flex h-7 items-center rounded-full border border-[#EBE1B0]/45 bg-[#EBE1B0]/10 px-3 text-[11px] uppercase tracking-[0.08em] text-[#EBE1B0]">
+      Unsaved changes
+    </span>
+  );
+}
 
 export function AdminSectionHeader({
   title,
@@ -444,6 +454,7 @@ export function DirectMediaUpload({
   compact?: boolean;
   helperText?: string;
 }) {
+  const { reportAdminError } = usePortfolioData();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -469,7 +480,8 @@ export function DirectMediaUpload({
       const kb = (res.byteSize / 1024).toFixed(0);
       setLastMeta(`Saved to Firestore (${kb} KB)`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed.");
+      const parsed = reportAdminError(err, "Upload failed.");
+      setError(parsed.message);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -574,6 +586,7 @@ export function MultiMediaUploadButton({
   disabled?: boolean;
   onUploadedMany: (results: UploadedMediaResult[]) => void;
 }) {
+  const { reportAdminError } = usePortfolioData();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -601,7 +614,8 @@ export function MultiMediaUploadButton({
       }
     } catch (err) {
       if (uploaded.length > 0) onUploadedMany(uploaded);
-      setError(err instanceof Error ? err.message : "Failed to upload one or more files.");
+      const parsed = reportAdminError(err, "Failed to upload one or more files.");
+      setError(parsed.message);
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";

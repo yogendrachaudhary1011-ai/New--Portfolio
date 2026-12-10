@@ -1,7 +1,8 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   LocaleProvider,
   stripLocalePrefix,
+  useLocale,
 } from "./context/LocaleContext";
 import {
   PortfolioDataProvider,
@@ -9,6 +10,7 @@ import {
 } from "./context/PortfolioDataContext";
 import { RouterProvider, usePathname } from "./context/RouterContext";
 import { ToastProvider } from "./context/ToastContext";
+import { computeDocumentMeta } from "./utils/documentMeta";
 import { AboutView } from "./components/AboutView";
 import { ArticleDetail } from "./components/ArticleDetail";
 import { ContactForm } from "./components/ContactForm";
@@ -219,6 +221,35 @@ function AppShell() {
   );
 }
 
+function setMetaTag(selector: string, content: string) {
+  const el = document.querySelector<HTMLMetaElement>(selector);
+  if (el) el.setAttribute("content", content);
+}
+
+function DocumentHeadSync() {
+  const rawPathname = usePathname();
+  const route = stripLocalePrefix(rawPathname);
+  const { locale } = useLocale();
+  const { siteConfig, projects, articles } = usePortfolioData();
+
+  useEffect(() => {
+    const meta = computeDocumentMeta({
+      route,
+      locale,
+      siteConfig,
+      projects,
+      articles,
+    });
+    document.documentElement.lang = meta.lang;
+    document.title = meta.title;
+    setMetaTag('meta[name="description"]', meta.description);
+    setMetaTag('meta[property="og:title"]', meta.title);
+    setMetaTag('meta[property="og:description"]', meta.description);
+  }, [route, locale, siteConfig, projects, articles]);
+
+  return null;
+}
+
 function RootContent() {
   const pathname = stripLocalePrefix(usePathname());
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
@@ -226,6 +257,7 @@ function RootContent() {
   if (isAdminRoute) {
     return (
       <>
+        <DocumentHeadSync />
         <SceneBackground />
         <AppShell />
       </>
@@ -234,6 +266,7 @@ function RootContent() {
 
   return (
     <LoadingScreen>
+      <DocumentHeadSync />
       <SmoothScroll>
         <SceneBackground />
         <CustomCursor />
